@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e22">
+<title>Impostor en Casa · Sencilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#0a0e22;--card:#131a3b;--card2:#1a2252;--line:#2a3472;--txt:#eef2ff;--mut:#9aa4d4;--red:#ff3b5c;--cyan:#33e3ff;--green:#2fe08a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:700 16px/1.4 Nunito,system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#3a1f8a55,transparent 70%),radial-gradient(800px 500px at -15% 105%,#0d5a7a55,transparent 70%),var(--bg)}
+#app{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation;font-family:inherit}
+h3{margin:0 0 10px;font-size:18px;font-weight:900}
+.mut{color:var(--mut)}.small{font-size:14px}.center{text-align:center}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(180deg,#5566ff,#3442d6);margin:12px 0;cursor:pointer}
+.btn.red{background:linear-gradient(180deg,#ff5874,#d81f43)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--mut)}
+.btn:disabled{opacity:.4}
+.logo{font:400 40px/.95 Bungee,system-ui,sans-serif;text-align:center;margin:22px 0 6px;text-shadow:0 4px 0 #b3123a}
+.logo span{display:block;font-size:24px;color:var(--cyan);text-shadow:none;margin-top:6px}
+input[type=text]{flex:1;min-width:0;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#0b1030;color:var(--txt);font:800 17px Nunito,system-ui,sans-serif;outline:none}
+input[type=text]:focus{border-color:var(--cyan)}
+.add{display:flex;gap:8px}.add button{flex:none;width:52px;border:0;border-radius:14px;background:#3442d6;color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.name{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:99px;background:#0c1234;border:1px solid var(--line)}
+.del{border:0;background:#2a3472;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;flex:none}
+.cfg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.step{display:flex;align-items:center;gap:8px}.step b{min-width:32px;text-align:center}
+.step button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:#fff;font-size:20px;cursor:pointer}
+details{border-top:1px solid #ffffff18;padding:12px 0}summary{cursor:pointer;font-weight:900}
+.pick{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}
+.pick input{width:22px;height:22px;flex:none;accent-color:var(--green)}.pick span{flex:1}
+.who{display:block;width:100%;text-align:left;padding:16px;margin:8px 0;border-radius:14px;background:#0c1234;border:1.5px solid var(--line);color:var(--txt);font-size:18px;font-weight:900;cursor:pointer;overflow-wrap:anywhere}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.big{font-size:24px;font-weight:900;overflow-wrap:anywhere}
+.pill{padding:5px 12px;border-radius:99px;background:#0b1030;border:1px solid var(--line);font-size:14px;color:var(--cyan);font-weight:900;white-space:nowrap}
+.role{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;text-align:center;border-radius:22px;margin:14px 0;border:2px dashed #3b4796;background:#0c1234;min-height:170px;display:grid;place-items:center;padding:18px;cursor:pointer}
+.role .in{display:none}.role.show .out{display:none}.role.show .in{display:block}
+.role.show.imp{border:2px solid var(--red);background:radial-gradient(circle at 50% 0,#5a0a20,#1a0610)}
+.role.show.crew{border:2px solid var(--cyan);background:radial-gradient(circle at 50% 0,#0b4660,#08142a)}
+.rt{font:400 32px Bungee,system-ui,sans-serif;margin-bottom:6px}.imp .rt{color:var(--red)}.crew .rt{color:var(--cyan)}
+.task{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:14px;background:#0c1234;color:var(--txt);border:0;font-size:17px;font-weight:800;margin:8px 0;cursor:pointer}
+.chk{width:30px;height:30px;border-radius:10px;border:2px solid #3b4796;flex:none;display:grid;place-items:center;color:#04210f}
+.task.done{opacity:.55}.task.done .t{text-decoration:line-through}.task.done .chk{background:var(--green);border-color:var(--green)}
+.t{flex:1;overflow-wrap:anywhere}
+.qr{background:#fff;border-radius:16px;padding:10px;max-width:240px;margin:14px auto}.qr svg{display:block;width:100%;height:auto}
+ol{margin:0;padding-left:20px;color:var(--mut)}li{margin:7px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;width:max-content;max-width:90vw;text-align:center;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+/* Sin conexión entre móviles: el enlace lleva los nombres, las tareas y una semilla.
+   Cada móvil hace el mismo sorteo con esa semilla y enseña solo lo de su jugador.
+   OJO: no reordenes ni borres tareas de CATS (sí se puede añadir al final de «sociales»):
+   los enlaces ya enviados las guardan por su posición. */
+const CATS=[
+['🧹','Casa',['Friega 3 cosas del fregadero','Dobla 5 prendas de ropa','Pon la mesa para 2 personas','Recoge 10 objetos que estén fuera de su sitio','Limpia un espejo o un cristal','Ordena los zapatos de la entrada','Saca brillo a un grifo','Coloca los cojines del sofá en perfecto orden','Llena una jarra de agua y déjala en la mesa','Barre una habitación (o finge MUY bien que barres)','Ordena un cajón de la cocina','Haz una cama, la que sea','Ordena los mandos a distancia por tamaño','Pasa un trapo por la mesa','Ordena las especias por colores','Riega una planta (o háblale con cariño si no tiene sed)','Lleva la basura hasta la puerta','Empareja 3 pares de calcetines','Dobla una manta perfectamente','Cuenta todas las sillas de la casa','Coloca 5 libros de más alto a más bajo','Revisa la nevera y busca lo que caduca antes','Cuelga bien 3 abrigos o chaquetas','Endereza un cuadro (aunque ya esté recto)','Cuenta las luces que hay encendidas en la casa','Dobla 3 servilletas de forma elegante','Limpia la pantalla de tu móvil','Averigua qué hay en el cajón más bajo de la cocina','Pon en fila 6 vasos','Encuentra algo rojo, algo azul y algo verde y ponlos juntos']],
+['🤪','Ridículas',['Cruza el pasillo reptando como un caracol','Habla con acento andaluz cerrado durante 2 minutos','Camina como un pingüino hasta la cocina y vuelve','Haz una reverencia solemne a una planta','Canta un estribillo a un electrodoméstico','Hazte un selfie con cara de sorpresa junto a la nevera','Quédate como una estatua 30 segundos en un sitio visible','Saluda a los 3 siguientes que veas como si fueran la realeza','Lleva una cuchara por la casa como si fuera un trofeo','Baila como un robot durante 15 segundos','Imita a un gato durante 20 segundos','Ponte un calcetín en la mano y preséntaselo a alguien como tu amigo','Narra lo que haces como un documental durante 1 minuto','Ve de una habitación a otra andando hacia atrás','Haz de presentador del tiempo frente a una ventana','Susurra "todo va bien" a una lámpara','Desfila por el pasillo como en una pasarela','Llama a una puerta abierta y espera a que te inviten a pasar','Haz una llamada falsa muy dramática de 30 segundos','Pide perdón a una silla por sentarte en ella','Camina a cámara lenta durante 20 segundos','Toca una guitarra invisible con mucha pasión','Vende una cuchara como si fuera un anuncio de la tele','Lleva algo en la cabeza de una habitación a otra sin que se caiga','Pon nombre a un electrodoméstico y despídete de él','Haz como que buscas unas llaves que tienes en la mano','Aplaude al terminar tu próxima tarea, sin explicar por qué','Pasa por una puerta como si hubiera láseres']],
+['💪','Físicas',['Haz 10 sentadillas','Haz 15 saltos de tijera','Aguanta 30 segundos en plancha','Sube y baja un escalón 10 veces','Toca el suelo con las manos 10 veces','Corre 20 segundos sin moverte del sitio','Aguanta 20 segundos a la pata coja','Haz 5 flexiones (valen de rodillas)','Da 10 vueltas a los brazos como un molino','Haz 10 zancadas por el pasillo','Siéntate y levántate de una silla 10 veces','Aguanta 20 segundos como si estuvieras sentado contra la pared','Ponte de puntillas 15 veces','Encesta un calcetín en un cubo o una caja desde 2 metros','Estira los brazos hacia el techo 20 segundos','Lanza algo blando al aire y cógelo 10 veces seguidas']],
+['🗣️','Sociales',['Consigue que alguien te diga la hora sin pedírsela directamente','Choca los cinco con 3 personas distintas','Haz reír a alguien sin decir ni una palabra','Averigua el segundo apellido de alguien','Consigue que alguien te dé un objeto sin pedírselo','Cuéntale un chiste malo a alguien','Hazle un cumplido a 2 personas','Consigue que alguien diga la palabra "plátano"','Pregunta a alguien cuál es su comida favorita','Consigue que alguien se siente en otro sitio','Consigue que alguien cante contigo','Pregunta a alguien por sus últimas vacaciones','Echa un piedra, papel o tijera con 2 personas','Consigue que alguien bostece','Averigua qué signo del zodiaco es alguien','Consigue que alguien te enseñe una foto de su móvil','Cuenta a alguien un dato inventado y que se lo crea','Haz que alguien adivine una película solo con gestos','Averigua el número de pie de alguien','Consigue que alguien te haga un cumplido']]];
+const ALL=CATS.flatMap(([ico,,l])=>l.map(txt=>({ico,txt})));
+const MAXP=20,MAXC=60;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem('ics_'+k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem('ics_'+k,JSON.stringify(v))}catch{}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+const clean=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n);
+
+/* ---- sorteo ---- */
+function rng(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const maxImps=n=>Math.max(1,Math.floor((n-1)/2));
+function deal(g,round){
+  const off=new Set(g.x),pool=[...ALL.filter((_,i)=>!off.has(i)),...g.c.map(txt=>({ico:'⭐',txt}))];
+  const deck=shuffle(pool,rng(g.s+'|tareas')),n=g.n.length,per=Math.min(g.t,pool.length);
+  const imps=shuffle(g.n.map((_,i)=>i),rng(g.s+'|imp|'+round)).slice(0,g.i);
+  let k=(round-1)*n*per;                       // cada partida sigue por donde iba la baraja
+  const tasks=[];for(const i of shuffle(g.n.map((_,i)=>i),rng(g.s+'|orden|'+round))) tasks[i]=Array.from({length:per},()=>deck[k++%deck.length]);
+  return{imps,tasks};
+}
+/* ---- enlace ---- */
+function encode(g){const b=new TextEncoder().encode(JSON.stringify(g));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(h){try{
+  const g=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  const n=g.n.map(x=>clean(x,16)).filter(Boolean);
+  if(n.length<3||n.length>MAXP||!g.s) return null;
+  const c=(g.c||[]).slice(0,MAXC).map(x=>clean(x,100)).filter(Boolean);
+  const o={n,s:String(g.s),t:Math.min(10,Math.max(1,g.t|0)),i:Math.min(maxImps(n.length),Math.max(1,g.i|0)),x:(g.x||[]).filter(Number.isInteger),c};
+  return ALL.length-new Set(o.x).size+c.length>0?o:null;
+}catch{return null}}
+
+/* ---- estado ---- */
+let G=null,bad=false,share=false;
+const D=Object.assign({n:[],t:5,i:1,x:[],c:[]},ls.get('draft',{}));
+const saveD=()=>ls.set('draft',D);
+function load(){const m=location.hash.match(/^#p=([\w-]+)/);G=m?decode(m[1]):null;bad=!!m&&!G;if(G)ls.set('last',location.hash);render()}
+const st=()=>ls.get('g_'+G.s,{me:null,r:1,d:{}});
+const setSt=o=>ls.set('g_'+G.s,Object.assign(st(),o));
+const avail=()=>ALL.length-D.x.length+D.c.length;
+
+/* ---- pantallas ---- */
+const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:10px">
+<li>Mira tu papel sin que nadie vea tu pantalla.</li>
+<li><b>Tripulación:</b> haz tus tareas por la casa y márcalas.</li>
+<li><b>Impostor:</b> finge que haces las tuyas y elimina a la gente tocándole el hombro sin que te vean.</li>
+<li>Si te eliminan, quédate en el sitio sin hablar hasta que te encuentren.</li>
+<li>Quien encuentre a un eliminado grita «¡Reunión!». Os juntáis, habláis y votáis a mano alzada a quién expulsar. El expulsado dice si era impostor.</li>
+<li><b>Gana la tripulación</b> si expulsa a todos los impostores o si todos los tripulantes que siguen vivos terminan sus tareas.</li>
+<li><b>Ganan los impostores</b> si quedan tantos como tripulantes. Si sois 3, el impostor tiene que eliminar a los dos.</li></ol></details>`;
+function setup(){
+  const step=(k,l,v)=>`<div class="cfg"><span>${l}</span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Menos">−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Más">+</button></div></div>`;
+  const last=ls.get('last',null);let i=0;
+  return `<div class="logo">IMPOSTOR<span>EN CASA</span></div><p class="center mut">Tareas al azar para todos y un impostor secreto.</p>
+  ${bad?'<div class="card">Ese enlace está incompleto. Pide que te lo manden otra vez.</div>':''}
+  ${last&&!bad?`<button class="btn ghost" data-a="last">Volver a la última partida</button>`:''}
+  <div class="card"><h3>1. ¿Quién juega? (${D.n.length})</h3><form class="add" data-f="name"><input type="text" id="nm" maxlength="16" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir jugador">+</button></form>
+  <div class="names">${D.n.map((n,i)=>`<div class="name">${esc(n)}<button class="del" data-a="deln" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')}</div></div>
+  <div class="card"><h3>2. Reparto</h3>${step('t','Tareas por persona',D.t)}${step('i','Impostores',D.i)}</div>
+  <div class="card"><h3>3. Tareas (${avail()} en juego)</h3><p class="mut small">Quita las que no encajen con tu casa y añade las tuyas.</p>
+  <details data-d="own"><summary>⭐ Las mías (${D.c.length})</summary><form class="add" data-f="task" style="margin-top:12px"><input type="text" id="tk" maxlength="100" placeholder="Ej. Da de comer al perro" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir tarea">+</button></form>
+  ${D.c.map((t,i)=>`<div class="pick"><span>${esc(t)}</span><button class="del" data-a="delt" data-i="${i}" aria-label="Quitar tarea">✕</button></div>`).join('')}</details>
+  ${CATS.map(([ico,l,list],c)=>{const from=i;i+=list.length;const on=list.filter((_,j)=>!D.x.includes(from+j)).length;
+    return `<details data-d="${c}"><summary>${ico} ${l} (${on}/${list.length})</summary><button class="btn ghost" style="padding:10px" data-a="cat" data-from="${from}" data-n="${list.length}" data-on="${on}">${on?'Quitar todas':'Poner todas'}</button>${list.map((t,j)=>`<label class="pick"><input type="checkbox" data-x="${from+j}" ${D.x.includes(from+j)?'':'checked'}><span>${esc(t)}</span></label>`).join('')}</details>`}).join('')}</div>
+  <button class="btn red" data-a="create" ${D.n.length<3?'disabled':''}>Repartir y crear enlace</button>
+  ${D.n.length<3?'<p class="center mut">Añade al menos 3 jugadores.</p>':''}<div class="card">${RULES}</div>`;
+}
+function shareCard(){
+  let qr='';try{const q=qrcode(0,'L');q.addData(location.href);q.make();if(q.getModuleCount()<=121)qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch{}
+  return `<div class="card center"><h3>Manda este enlace a todos</h3><p class="mut small">Es el mismo para todo el grupo. Cada uno elige su nombre.</p><button class="btn" data-a="share">📲 Compartir enlace</button>${qr?`<div class="qr">${qr}</div>`:''}</div>`;
+}
+function pick(){return `<div class="logo">IMPOSTOR<span>EN CASA</span></div>${share?shareCard():''}
+  <div class="card"><h3>¿Quién eres?</h3><p class="mut small">Elige solo tu nombre: verás tu papel secreto.</p>${G.n.map((n,i)=>`<button class="who" data-a="me" data-i="${i}">${esc(n)}</button>`).join('')}</div>
+  ${share?'':'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}<button class="btn ghost" data-a="new">Crear otra partida</button>`}
+function play(s){
+  const{imps,tasks}=deal(G,s.r),imp=imps.includes(s.me),my=tasks[s.me],d=s.d[s.r]||[],n=my.filter((_,i)=>d.includes(i)).length;
+  const mates=imps.filter(i=>i!==s.me).map(i=>esc(G.n[i]));
+  return `<div class="top"><div class="big">${esc(G.n[s.me])}</div><span class="pill">Partida ${s.r}</span></div>
+  <div class="role ${imp?'imp':'crew'}" data-hold><div class="out"><div style="font-size:40px">👁️</div>Mantén pulsado para ver tu papel<div class="mut small">Que nadie mire tu pantalla</div></div>
+  <div class="in"><div class="rt">${imp?'IMPOSTOR':'TRIPULANTE'}</div>${imp?`Elimina a los demás tocándoles el hombro. Tus tareas son falsas: finge que las haces.${mates.length?`<br>Contigo: <b>${mates.join(', ')}</b>`:''}`:`Haz tus tareas y descubre ${G.i>1?`a los ${G.i} impostores`:'al impostor'}.`}</div></div>
+  <div class="card"><div class="top"><h3 style="margin:0">Tus tareas</h3><span class="pill">${n}/${my.length}</span></div>
+  ${my.map((t,i)=>`<button class="task${d.includes(i)?' done':''}" data-a="task" data-i="${i}" aria-pressed="${d.includes(i)}"><span class="chk">${d.includes(i)?'✓':''}</span><span>${t.ico}</span><span class="t">${esc(t.txt)}</span></button>`).join('')}
+  ${n===my.length?'<p class="center" style="color:var(--green);margin-bottom:0">¡Lista terminada! Dilo en la próxima reunión.</p>':''}</div>
+  <div class="card"><b>¿Habéis acabado?</b><p class="mut small">Pulsad todos el botón, una vez cada uno. Se sortean de nuevo el impostor y las tareas. Comprobad que a todos os sale el mismo número de partida.</p>
+  <button class="btn" data-a="next">Pasar a la partida ${s.r+1}</button>${s.r>1?`<button class="btn ghost" data-a="prev">Volver a la partida ${s.r-1}</button>`:''}</div>
+  <div class="card">${RULES}</div>${share?shareCard():'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}
+  <button class="btn ghost" data-a="notme">No soy ${esc(G.n[s.me])}</button><button class="btn ghost" data-a="new">Crear otra partida con otros jugadores</button>`;
+}
+function render(){
+  const open=[...document.querySelectorAll('details[data-d][open]')].map(e=>e.dataset.d);
+  const s=G&&st();
+  $('#app').innerHTML=!G?setup():G.n[s.me]===undefined?pick():play(s);
+  open.forEach(k=>{const e=$(`details[data-d="${k}"]`);if(e)e.open=true});
+}
+/* ---- acciones ---- */
+const go=h=>{location.hash=h;scrollTo(0,0)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;
+  switch(b.dataset.a){
+    case'inc':case'dec':{const k=b.dataset.k,mx=k==='t'?10:maxImps(D.n.length||3);D[k]=Math.min(mx,Math.max(1,D[k]+(b.dataset.a==='inc'?1:-1)));saveD();break}
+    case'deln':D.n.splice(i,1);D.i=Math.min(D.i,maxImps(D.n.length));saveD();break;
+    case'delt':D.c.splice(i,1);saveD();break;
+    case'cat':{const f=+b.dataset.from,n=+b.dataset.n;D.x=D.x.filter(x=>x<f||x>=f+n);if(+b.dataset.on)for(let j=0;j<n;j++)D.x.push(f+j);saveD();break}
+    case'create':{
+      if(avail()<D.t)return toast('Deja al menos '+D.t+' tareas en juego');
+      if(avail()<D.t*D.n.length&&!confirm('Hay '+avail()+' tareas para repartir '+D.t*D.n.length+': algunas saldrán a más de una persona. ¿Seguir?'))return;
+      const s=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join('');
+      share=true;go('#p='+encode({n:D.n,t:D.t,i:D.i,s,x:D.x,c:D.c}));return}
+    case'last':go(ls.get('last',''));return;
+    case'new':if(confirm('¿Preparar otra partida? Esta seguirá funcionando con su enlace.')){share=false;go('')}return;
+    case'share':if(navigator.share)navigator.share({title:'Impostor en Casa',text:'Entra y elige tu nombre:',url:location.href}).catch(()=>{});
+      else(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast('Enlace copiado'),()=>toast('Copia el enlace de la barra del navegador'));return;
+    case'showshare':share=true;break;
+    case'me':if(!confirm('¿Eres '+G.n[i]+'?'))return;setSt({me:i});share=false;scrollTo(0,0);break;
+    case'notme':if(!confirm('¿Elegir otro nombre? No mires el papel de otra persona.'))return;setSt({me:null});scrollTo(0,0);break;
+    case'task':{const s=st(),d=s.d[s.r]||[];s.d[s.r]=d.includes(i)?d.filter(x=>x!==i):[...d,i];setSt({d:s.d});navigator.vibrate&&navigator.vibrate(30);break}
+    case'next':case'prev':{const r=st().r+(b.dataset.a==='next'?1:-1);if(!confirm('¿Pasar a la partida '+r+'?'))return;setSt({r});scrollTo(0,0);break}
+  }
+  render();
+});
+document.addEventListener('change',e=>{const x=e.target.dataset.x;if(x===undefined)return;D.x=D.x.filter(v=>v!==+x);if(!e.target.checked)D.x.push(+x);saveD();render()});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.dataset.f==='name'){const n=clean($('#nm').value,16);if(!n)return;
+    if(D.n.length>=MAXP)return toast('Máximo '+MAXP+' jugadores');
+    if(D.n.some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ya hay alguien con ese nombre');
+    D.n.push(n);saveD();render();$('#nm').focus();
+  }else{const t=clean($('#tk').value,100);if(!t)return;if(D.c.length>=MAXC)return toast('Máximo '+MAXC+' tareas propias');D.c.push(t);saveD();render();$('#tk').focus()}
+});
+const hide=()=>document.querySelectorAll('.role.show').forEach(e=>e.classList.remove('show'));
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('[data-hold]');if(r)r.classList.add('show')});
+['pointerup','pointercancel','visibilitychange'].forEach(t=>document.addEventListener(t,hide));addEventListener('blur',hide);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
+addEventListener('hashchange',load);load();
+</script>
+</body>
+</html>
