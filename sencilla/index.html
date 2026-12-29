@@ -47,7 +47,8 @@ details{border-top:1px solid #ffffff18;padding:12px 0}summary{cursor:pointer;fon
 .task{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:14px;background:#0c1234;color:var(--txt);border:0;font-size:17px;font-weight:800;margin:8px 0;cursor:pointer}
 .chk{width:30px;height:30px;border-radius:10px;border:2px solid #3b4796;flex:none;display:grid;place-items:center;color:#04210f}
 .task.done{opacity:.55}.task.done .t{text-decoration:line-through}.task.done .chk{background:var(--green);border-color:var(--green)}
-.t{flex:1;overflow-wrap:anywhere}
+.t{flex:1;overflow-wrap:anywhere}.t small{display:block;color:var(--cyan);font-size:12px;letter-spacing:.5px}
+select{width:100%;padding:12px;margin:12px 0 8px;border-radius:14px;border:1.5px solid var(--line);background:#0b1030;color:var(--txt);font:800 16px Nunito,system-ui,sans-serif}
 .qr{background:#fff;border-radius:16px;padding:10px;max-width:240px;margin:14px auto}.qr svg{display:block;width:100%;height:auto}
 ol{margin:0;padding-left:20px;color:var(--mut)}li{margin:7px 0}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;width:max-content;max-width:90vw;text-align:center;display:none;z-index:9}
@@ -58,14 +59,22 @@ ol{margin:0;padding-left:20px;color:var(--mut)}li{margin:7px 0}
 <script>
 /* Sin conexión entre móviles: el enlace lleva los nombres, las tareas y una semilla.
    Cada móvil hace el mismo sorteo con esa semilla y enseña solo lo de su jugador.
-   OJO: no reordenes ni borres tareas de CATS (sí se puede añadir al final de «sociales»):
-   los enlaces ya enviados las guardan por su posición. */
+   OJO: los enlaces guardan las tareas por posición. Si cambias la lista, sube VER
+   para que los enlaces antiguos avisen en vez de repartir cosas distintas. */
+const VER=2;
 const CATS=[
-['🧹','Casa',['Friega 3 cosas del fregadero','Dobla 5 prendas de ropa','Pon la mesa para 2 personas','Recoge 10 objetos que estén fuera de su sitio','Limpia un espejo o un cristal','Ordena los zapatos de la entrada','Saca brillo a un grifo','Coloca los cojines del sofá en perfecto orden','Llena una jarra de agua y déjala en la mesa','Barre una habitación (o finge MUY bien que barres)','Ordena un cajón de la cocina','Haz una cama, la que sea','Ordena los mandos a distancia por tamaño','Pasa un trapo por la mesa','Ordena las especias por colores','Riega una planta (o háblale con cariño si no tiene sed)','Lleva la basura hasta la puerta','Empareja 3 pares de calcetines','Dobla una manta perfectamente','Cuenta todas las sillas de la casa','Coloca 5 libros de más alto a más bajo','Revisa la nevera y busca lo que caduca antes','Cuelga bien 3 abrigos o chaquetas','Endereza un cuadro (aunque ya esté recto)','Cuenta las luces que hay encendidas en la casa','Dobla 3 servilletas de forma elegante','Limpia la pantalla de tu móvil','Averigua qué hay en el cajón más bajo de la cocina','Pon en fila 6 vasos','Encuentra algo rojo, algo azul y algo verde y ponlos juntos']],
-['🤪','Ridículas',['Cruza el pasillo reptando como un caracol','Habla con acento andaluz cerrado durante 2 minutos','Camina como un pingüino hasta la cocina y vuelve','Haz una reverencia solemne a una planta','Canta un estribillo a un electrodoméstico','Hazte un selfie con cara de sorpresa junto a la nevera','Quédate como una estatua 30 segundos en un sitio visible','Saluda a los 3 siguientes que veas como si fueran la realeza','Lleva una cuchara por la casa como si fuera un trofeo','Baila como un robot durante 15 segundos','Imita a un gato durante 20 segundos','Ponte un calcetín en la mano y preséntaselo a alguien como tu amigo','Narra lo que haces como un documental durante 1 minuto','Ve de una habitación a otra andando hacia atrás','Haz de presentador del tiempo frente a una ventana','Susurra "todo va bien" a una lámpara','Desfila por el pasillo como en una pasarela','Llama a una puerta abierta y espera a que te inviten a pasar','Haz una llamada falsa muy dramática de 30 segundos','Pide perdón a una silla por sentarte en ella','Camina a cámara lenta durante 20 segundos','Toca una guitarra invisible con mucha pasión','Vende una cuchara como si fuera un anuncio de la tele','Lleva algo en la cabeza de una habitación a otra sin que se caiga','Pon nombre a un electrodoméstico y despídete de él','Haz como que buscas unas llaves que tienes en la mano','Aplaude al terminar tu próxima tarea, sin explicar por qué','Pasa por una puerta como si hubiera láseres']],
-['💪','Físicas',['Haz 10 sentadillas','Haz 15 saltos de tijera','Aguanta 30 segundos en plancha','Sube y baja un escalón 10 veces','Toca el suelo con las manos 10 veces','Corre 20 segundos sin moverte del sitio','Aguanta 20 segundos a la pata coja','Haz 5 flexiones (valen de rodillas)','Da 10 vueltas a los brazos como un molino','Haz 10 zancadas por el pasillo','Siéntate y levántate de una silla 10 veces','Aguanta 20 segundos como si estuvieras sentado contra la pared','Ponte de puntillas 15 veces','Encesta un calcetín en un cubo o una caja desde 2 metros','Estira los brazos hacia el techo 20 segundos','Lanza algo blando al aire y cógelo 10 veces seguidas']],
-['🗣️','Sociales',['Consigue que alguien te diga la hora sin pedírsela directamente','Choca los cinco con 3 personas distintas','Haz reír a alguien sin decir ni una palabra','Averigua el segundo apellido de alguien','Consigue que alguien te dé un objeto sin pedírselo','Cuéntale un chiste malo a alguien','Hazle un cumplido a 2 personas','Consigue que alguien diga la palabra "plátano"','Pregunta a alguien cuál es su comida favorita','Consigue que alguien se siente en otro sitio','Consigue que alguien cante contigo','Pregunta a alguien por sus últimas vacaciones','Echa un piedra, papel o tijera con 2 personas','Consigue que alguien bostece','Averigua qué signo del zodiaco es alguien','Consigue que alguien te enseñe una foto de su móvil','Cuenta a alguien un dato inventado y que se lo crea','Haz que alguien adivine una película solo con gestos','Averigua el número de pie de alguien','Consigue que alguien te haga un cumplido']]];
-const ALL=CATS.flatMap(([ico,,l])=>l.map(txt=>({ico,txt})));
+["🍳", "Cocina y despensa", ["Coge la sartén más grande que haya y toca un solo de tambor de 20 segundos", "Abre la nevera, mira dentro muy serio y di en voz alta: «Esto no puede seguir así»", "Métete en la despensa 20 segundos y sal como si volvieras de una guerra", "Pídele matrimonio a un cucharón, de rodillas", "Friega 3 cosas del fregadero cantando un villancico", "Grita «¡A cenar!» y, si viene alguien, niega haber sido tú", "Elige un bote de la despensa, preséntaselo a alguien como tu primo y devuélvelo a su sitio", "Ponte una olla limpia de sombrero y pregunta a alguien si te favorece", "Vende una cuchara como si fuera un anuncio de la tele", "Discute con el microondas hasta que te dé la razón", "Usa la paellera de escudo y defiende la cocina de un enemigo invisible durante 20 segundos", "Haz un minuto de silencio por el último yogur (vale con 20 segundos)"]],
+["🛋️", "Salón", ["Cruza el salón entero a cámara lenta, como si celebraras un gol en una final", "Da 3 vueltas al salón galopando en un caballo invisible", "Coloca los cojines del sofá en perfecto orden y despídete de cada uno", "Haz de presentador del tiempo delante de una ventana y anuncia lluvia de croquetas", "Siéntate al lado de alguien, suspira muy fuerte y vete sin dar explicaciones", "Toca una guitarra invisible con mucha pasión hasta que alguien te mire", "Da un discurso de agradecimiento, como si te hubieran dado un Óscar, a quien esté en el salón", "Quédate como una estatua 30 segundos en medio del salón", "Repta como un caracol de una punta a otra de la alfombra o del sofá", "Señala el techo, di «ya están aquí» y vete andando con calma", "Haz una llamada falsa muy dramática de 30 segundos dando vueltas por el salón", "Baila como un robot al que se le acaba la batería"]],
+["🚪", "Pasillo de abajo", ["Desfila por el pasillo de abajo como en una pasarela, con pose final", "Cruza el pasillo de abajo esquivando láseres invisibles", "Grita el nombre de la persona más alta de la casa y añade: «¡Baja, que se te congela la cabeza!»", "Grita el nombre de la persona más bajita y añade: «¡Eres enorme por dentro!»", "Recorre el pasillo de abajo andando hacia atrás y pitando como un camión", "Haz 10 zancadas por el pasillo de abajo gritando el número de cada una", "Cruza el pasillo de abajo como un pingüino que llega tarde al trabajo", "Llama a una puerta abierta y no entres hasta que alguien te invite (o invítate tú con otra voz)", "Haz guardia 30 segundos en el pasillo de abajo y pide la documentación a quien pase", "Grita «¿Quién ha sido?» con mucha indignación y vete corriendo a otra habitación", "Echa una carrera contra ti mismo por el pasillo de abajo, pierde y enfádate"]],
+["🕯️", "Pasillo de arriba", ["Asómate desde el pasillo de arriba y grita el nombre de la persona más guapa de la casa, seguido de «¡no es para tanto!»", "Grita el nombre de la persona a la que menos conozcas y dile algo que seguro que se le da de miedo, como pelar gambas", "Recorre el pasillo de arriba como un fantasma que ha olvidado a quién tenía que asustar", "Haz de guía de museo en el pasillo de arriba y explica una cabeza de animal con datos inventados", "Elige una cabeza de animal, ponle nombre y apellidos y cuéntale tu día", "Imita la cara de una cabeza de animal y hazte un selfie con ella", "Cruza el pasillo de arriba de puntillas, como si robaras un banco", "Grita «¡Aquí arriba hace un frío que pela!» y haz 10 sentadillas para entrar en calor", "Haz 15 saltos de tijera en el pasillo de arriba contando en otro idioma (o en uno inventado)", "Aúlla como un lobo desde el pasillo de arriba y espera a que alguien conteste (máximo 20 segundos)", "Pide perdón a una cabeza de animal en nombre de la humanidad"]],
+["🪜", "Escalera", ["Sube y baja la escalera 15 veces, sin correr. Puedes quejarte todo lo que quieras", "Sube la escalera como si fuera el Everest y planta una bandera invisible arriba", "Baja la escalera como una estrella que llega a su fiesta y saluda a tus fans", "Saluda una por una a todas las cabezas de animales de la escalera y pregúntales por su familia", "Convence a una cabeza de animal de que vote contra alguien", "Siéntate en un escalón y canta una canción triste hasta que alguien pase o durante 30 segundos", "Sube la escalera diciendo un mote cariñoso distinto en cada escalón", "Haz una entrevista a una cabeza de animal y contesta tú con su voz", "Sube y baja la escalera 3 veces, cada vez con un personaje distinto: rey, abuela y espía", "Quédate a mitad de la escalera y cobra peaje a quien pase: una palmada o un cumplido", "Cuenta los escalones en voz alta, equivócate y vuelve a empezar una vez"]],
+["🚽", "Baño de abajo", ["Mírate al espejo del baño de abajo y date una charla motivadora, a gritos", "Canta el estribillo que quieras en el baño de abajo como si estuvieras en un estadio", "Dile al espejo del baño de abajo: «Tú antes molabas» y sal ofendido", "Ensaya delante del espejo 5 caras de culpable", "Sal del baño de abajo, mira a alguien y dile: «Yo no entraría ahí»", "Usa el cepillo del pelo o tu mano de micrófono y entrevista a tu reflejo", "Declara inaugurado el baño de abajo con un discurso y un corte de cinta invisible", "Echa un pulso con tu reflejo y pierde", "Lávate las manos como un cirujano y pide el bisturí a gritos", "Haz de anuncio de champú de 15 segundos, con melena aunque no tengas"]],
+["🛁", "Baño de arriba", ["Di 3 veces tu nombre mirando al espejo del baño de arriba, con voz de película de miedo", "Grita desde el baño de arriba: «¡No hay papel!» y espera a ver quién reacciona", "Haz como si tu reflejo se moviera más lento que tú durante 20 segundos", "Dedica una canción de amor a la ducha", "Practica delante del espejo del baño de arriba la cara de «yo no he matado a nadie»", "Rema 20 segundos en una barca invisible dentro del baño de arriba", "Convoca una rueda de prensa en el baño de arriba y niega todas las acusaciones", "Haz 10 sentadillas en el baño de arriba llamando a cada una por un nombre de persona", "Susurra un secreto falso al lavabo del baño de arriba y pídele que no lo cuente", "Peina a alguien que no existe y cóbrale 40 euros"]],
+["🌙", "Cuarto del fondo", ["Ve al cuarto del fondo, apaga la luz 10 segundos y ríete como un villano", "Llama a la puerta del cuarto del fondo y negocia la entrada con quien no hay dentro", "Escóndete en el cuarto del fondo y da un susto al primero que pase (o a una silla, pasado un minuto)", "Haz la cama del cuarto del fondo o estírala, y dale las buenas noches", "Investiga el cuarto del fondo como un detective y acusa a un mueble del crimen", "Grita desde el cuarto del fondo: «¡Estoy bien, no vengáis!»", "Baila 20 segundos en el cuarto del fondo como si nadie te viera", "Graba un vídeo de 10 segundos en el cuarto del fondo como si fueras un explorador perdido", "Lleva algo en la cabeza hasta el cuarto del fondo sin que se te caiga", "Haz 5 flexiones en el cuarto del fondo (valen de rodillas) y celébralo como una medalla de oro"]],
+["🛏️", "Los cuartos", ["Recorre los cuartos seguidos y despídete en cada uno como si no fueras a volver", "Entra en cada uno de los cuartos y di: «Aquí tampoco está»", "Busca unas llaves invisibles por los cuartos hasta encontrarlas en tu mano", "Haz de agente inmobiliario y vende uno de los cuartos a un cliente exigente que no existe", "Mete la cabeza debajo de una cama y pregunta si hay alguien", "Pasa por los cuartos como un inspector de hotel y pon nota a cada uno en voz alta", "Envuélvete en una manta y pasea por los cuartos como un emperador", "Haz una cama, la que sea, narrándolo como una final de fútbol", "Ponte un calcetín en la mano y enséñale los cuartos como si fuera un turista", "Corre 20 segundos sin moverte del sitio en uno de los cuartos, huyendo de un oso", "Túmbate 20 segundos en el suelo de un cuarto y narra tus memorias"]],
+["🌌", "Exterior (de noche)", ["Asómate fuera, aúlla a la luna y vuelve a entrar como si nada", "Ve a la zona de los coches y vuelve con cara de haber visto algo. No des explicaciones", "Escóndete cerca de la entrada y da un susto al primero que salga (máximo un minuto)", "Pide mesa para dos en la barbacoa a un camarero invisible y quéjate del frío", "Apunta con la linterna del móvil a la explanada y pregunta: «¿Hay alguien ahí?» 3 veces", "Haz una foto a la oscuridad y enséñasela a alguien diciendo: «¿Tú también lo ves?»", "Da una vuelta a los coches como un guardia de seguridad con linterna", "Ponte la linterna del móvil bajo la barbilla y asusta a alguien a través de una ventana", "Baila 15 segundos junto a la barbacoa para no congelarte"]],
+["🏃", "Por toda la casa", ["Toca una pared de la cocina, una de la planta de arriba y una del salón, en ese orden y sin decir nada", "Lleva un objeto del salón a la planta de arriba, enséñaselo al espejo y devuélvelo a su sitio", "Busca algo rojo, algo azul y algo verde en tres habitaciones distintas", "Sigue a alguien 20 segundos como un espía muy malo", "Encuentra a la persona más alta y mide cuántas manos tuyas mide", "Encuentra a la persona que menos conozcas y averigua su segundo apellido", "Choca los cinco con 3 personas en 3 sitios distintos", "Mírate en todos los espejos de la casa que encuentres y ponte nota en cada uno", "Recorre las dos plantas hablando como un narrador de documental de animales", "Dile a alguien muy serio: «Lo sé todo», y vete a otra planta", "Recoge 5 objetos que estén fuera de su sitio y llévalos a donde van", "Consigue que alguien diga la palabra «plátano»"]]];
+const ALL=CATS.flatMap(([ico,sitio,l],z)=>l.map(txt=>({z,ico,sitio,txt})));
 const MAXP=20,MAXC=60;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -78,29 +87,45 @@ function rng(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Mat
   return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const maxImps=n=>Math.max(1,Math.floor((n-1)/2));
+/* Cada jugador recibe sus tareas en sitios distintos, y se eligen primero los sitios
+   menos usados para que la gente no coincida. Cada sitio tiene su baraja, que sigue
+   de una partida a otra para no repetir tareas mientras queden. */
 function deal(g,round){
-  const off=new Set(g.x),pool=[...ALL.filter((_,i)=>!off.has(i)),...g.c.map(txt=>({ico:'⭐',txt}))];
-  const deck=shuffle(pool,rng(g.s+'|tareas')),n=g.n.length,per=Math.min(g.t,pool.length);
-  const imps=shuffle(g.n.map((_,i)=>i),rng(g.s+'|imp|'+round)).slice(0,g.i);
-  let k=(round-1)*n*per;                       // cada partida sigue por donde iba la baraja
-  const tasks=[];for(const i of shuffle(g.n.map((_,i)=>i),rng(g.s+'|orden|'+round))) tasks[i]=Array.from({length:per},()=>deck[k++%deck.length]);
-  return{imps,tasks};
+  const off=new Set(g.x),pool=[...ALL.filter((_,i)=>!off.has(i)),...g.c.map(([z,txt])=>({z,ico:CATS[z][0],sitio:CATS[z][1],txt}))];
+  const decks=CATS.map((_,z)=>shuffle(pool.filter(t=>t.z===z),rng(g.s+'|sitio|'+z))),used=decks.map(()=>0);
+  const zs=decks.map((_,z)=>z).filter(z=>decks[z].length),ids=g.n.map((_,i)=>i),per=Math.min(g.t,pool.length);
+  let tasks;
+  for(let r=1;r<=round;r++){
+    tasks=[];const rd=rng(g.s+'|reparto|'+r),here=decks.map(()=>0);
+    for(const p of shuffle(ids,rd)){
+      const mine=[],seen=new Set();
+      while(mine.length<per){
+        const has=z=>mine.filter(t=>t.z===z).length;
+        const free=shuffle(zs.filter(z=>has(z)<decks[z].length),rd).sort((a,b)=>has(a)-has(b)||used[a]/decks[a].length-used[b]/decks[b].length||here[a]-here[b]);
+        const z=free[0];let t;do t=decks[z][used[z]++%decks[z].length];while(seen.has(t));
+        seen.add(t);here[z]++;mine.push(t);
+      }
+      tasks[p]=shuffle(mine,rd);
+    }
+  }
+  return{imps:shuffle(ids,rng(g.s+'|imp|'+round)).slice(0,g.i),tasks};
 }
 /* ---- enlace ---- */
 function encode(g){const b=new TextEncoder().encode(JSON.stringify(g));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function decode(h){try{
   const g=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  if(g.v!==VER)return null;
   const n=g.n.map(x=>clean(x,16)).filter(Boolean);
   if(n.length<3||n.length>MAXP||!g.s) return null;
-  const c=(g.c||[]).slice(0,MAXC).map(x=>clean(x,100)).filter(Boolean);
+  const c=(g.c||[]).slice(0,MAXC).map(([z,x])=>[z|0,clean(x,130)]).filter(([z,x])=>CATS[z]&&x);
   const o={n,s:String(g.s),t:Math.min(10,Math.max(1,g.t|0)),i:Math.min(maxImps(n.length),Math.max(1,g.i|0)),x:(g.x||[]).filter(Number.isInteger),c};
   return ALL.length-new Set(o.x).size+c.length>0?o:null;
 }catch{return null}}
 
 /* ---- estado ---- */
 let G=null,bad=false,share=false;
-const D=Object.assign({n:[],t:5,i:1,x:[],c:[]},ls.get('draft',{}));
-const saveD=()=>ls.set('draft',D);
+const D=Object.assign({n:ls.get('draft',{}).n||[],t:5,i:1,x:[],c:[],z:CATS.length-1},ls.get('draft'+VER,{}));
+const saveD=()=>ls.set('draft'+VER,D);
 function load(){const m=location.hash.match(/^#p=([\w-]+)/);G=m?decode(m[1]):null;bad=!!m&&!G;if(G)ls.set('last',location.hash);render()}
 const st=()=>ls.get('g_'+G.s,{me:null,r:1,d:{}});
 const setSt=o=>ls.set('g_'+G.s,Object.assign(st(),o));
@@ -109,24 +134,24 @@ const avail=()=>ALL.length-D.x.length+D.c.length;
 /* ---- pantallas ---- */
 const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:10px">
 <li>Mira tu papel sin que nadie vea tu pantalla.</li>
-<li><b>Tripulación:</b> haz tus tareas por la casa y márcalas.</li>
+<li><b>Tripulación:</b> haz tus tareas por la casa, en el orden que quieras, y márcalas.</li>
 <li><b>Impostor:</b> finge que haces las tuyas y elimina a la gente tocándole el hombro sin que te vean.</li>
-<li>Si te eliminan, quédate en el sitio sin hablar hasta que te encuentren.</li>
+<li>Si te eliminan, quédate en el sitio sin hablar hasta que te encuentren. Si te pillan fuera, no te congeles: espera dentro, junto a la puerta.</li>
 <li>Quien encuentre a un eliminado grita «¡Reunión!». Os juntáis, habláis y votáis a mano alzada a quién expulsar. El expulsado dice si era impostor.</li>
 <li><b>Gana la tripulación</b> si expulsa a todos los impostores o si todos los tripulantes que siguen vivos terminan sus tareas.</li>
 <li><b>Ganan los impostores</b> si quedan tantos como tripulantes. Si sois 3, el impostor tiene que eliminar a los dos.</li></ol></details>`;
 function setup(){
   const step=(k,l,v)=>`<div class="cfg"><span>${l}</span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Menos">−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Más">+</button></div></div>`;
   const last=ls.get('last',null);let i=0;
-  return `<div class="logo">IMPOSTOR<span>EN CASA</span></div><p class="center mut">Tareas al azar para todos y un impostor secreto.</p>
-  ${bad?'<div class="card">Ese enlace está incompleto. Pide que te lo manden otra vez.</div>':''}
+  return `<div class="logo">IMPOSTOR<span>EN CASA</span></div><p class="center mut">Tareas absurdas por toda la casa y un impostor secreto.</p>
+  ${bad?'<div class="card">Ese enlace está incompleto o es de una versión anterior. Pide que te manden uno nuevo.</div>':''}
   ${last&&!bad?`<button class="btn ghost" data-a="last">Volver a la última partida</button>`:''}
   <div class="card"><h3>1. ¿Quién juega? (${D.n.length})</h3><form class="add" data-f="name"><input type="text" id="nm" maxlength="16" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir jugador">+</button></form>
   <div class="names">${D.n.map((n,i)=>`<div class="name">${esc(n)}<button class="del" data-a="deln" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')}</div></div>
   <div class="card"><h3>2. Reparto</h3>${step('t','Tareas por persona',D.t)}${step('i','Impostores',D.i)}</div>
-  <div class="card"><h3>3. Tareas (${avail()} en juego)</h3><p class="mut small">Quita las que no encajen con tu casa y añade las tuyas.</p>
-  <details data-d="own"><summary>⭐ Las mías (${D.c.length})</summary><form class="add" data-f="task" style="margin-top:12px"><input type="text" id="tk" maxlength="100" placeholder="Ej. Da de comer al perro" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir tarea">+</button></form>
-  ${D.c.map((t,i)=>`<div class="pick"><span>${esc(t)}</span><button class="del" data-a="delt" data-i="${i}" aria-label="Quitar tarea">✕</button></div>`).join('')}</details>
+  <div class="card"><h3>3. Tareas (${avail()} en juego)</h3><p class="mut small">A cada uno le tocan en sitios distintos. Quita las que no quieras y añade las tuyas.</p>
+  <details data-d="own"><summary>⭐ Las mías (${D.c.length})</summary><select id="tz" aria-label="Sitio de la tarea">${CATS.map(([ico,l],z)=>`<option value="${z}" ${z===D.z?'selected':''}>${ico} ${l}</option>`).join('')}</select><form class="add" data-f="task"><input type="text" id="tk" maxlength="130" placeholder="Ej. Baila con la fregona" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir tarea">+</button></form>
+  ${D.c.map(([z,t],i)=>`<div class="pick"><span>${CATS[z][0]} ${esc(t)}</span><button class="del" data-a="delt" data-i="${i}" aria-label="Quitar tarea">✕</button></div>`).join('')}</details>
   ${CATS.map(([ico,l,list],c)=>{const from=i;i+=list.length;const on=list.filter((_,j)=>!D.x.includes(from+j)).length;
     return `<details data-d="${c}"><summary>${ico} ${l} (${on}/${list.length})</summary><button class="btn ghost" style="padding:10px" data-a="cat" data-from="${from}" data-n="${list.length}" data-on="${on}">${on?'Quitar todas':'Poner todas'}</button>${list.map((t,j)=>`<label class="pick"><input type="checkbox" data-x="${from+j}" ${D.x.includes(from+j)?'':'checked'}><span>${esc(t)}</span></label>`).join('')}</details>`}).join('')}</div>
   <button class="btn red" data-a="create" ${D.n.length<3?'disabled':''}>Repartir y crear enlace</button>
@@ -146,7 +171,7 @@ function play(s){
   <div class="role ${imp?'imp':'crew'}" data-hold><div class="out"><div style="font-size:40px">👁️</div>Mantén pulsado para ver tu papel<div class="mut small">Que nadie mire tu pantalla</div></div>
   <div class="in"><div class="rt">${imp?'IMPOSTOR':'TRIPULANTE'}</div>${imp?`Elimina a los demás tocándoles el hombro. Tus tareas son falsas: finge que las haces.${mates.length?`<br>Contigo: <b>${mates.join(', ')}</b>`:''}`:`Haz tus tareas y descubre ${G.i>1?`a los ${G.i} impostores`:'al impostor'}.`}</div></div>
   <div class="card"><div class="top"><h3 style="margin:0">Tus tareas</h3><span class="pill">${n}/${my.length}</span></div>
-  ${my.map((t,i)=>`<button class="task${d.includes(i)?' done':''}" data-a="task" data-i="${i}" aria-pressed="${d.includes(i)}"><span class="chk">${d.includes(i)?'✓':''}</span><span>${t.ico}</span><span class="t">${esc(t.txt)}</span></button>`).join('')}
+  ${my.map((t,i)=>`<button class="task${d.includes(i)?' done':''}" data-a="task" data-i="${i}" aria-pressed="${d.includes(i)}"><span class="chk">${d.includes(i)?'✓':''}</span><span>${t.ico}</span><span class="t"><small>${esc(t.sitio)}</small>${esc(t.txt)}</span></button>`).join('')}
   ${n===my.length?'<p class="center" style="color:var(--green);margin-bottom:0">¡Lista terminada! Dilo en la próxima reunión.</p>':''}</div>
   <div class="card"><b>¿Habéis acabado?</b><p class="mut small">Pulsad todos el botón, una vez cada uno. Se sortean de nuevo el impostor y las tareas. Comprobad que a todos os sale el mismo número de partida.</p>
   <button class="btn" data-a="next">Pasar a la partida ${s.r+1}</button>${s.r>1?`<button class="btn ghost" data-a="prev">Volver a la partida ${s.r-1}</button>`:''}</div>
@@ -172,7 +197,7 @@ document.addEventListener('click',e=>{
       if(avail()<D.t)return toast('Deja al menos '+D.t+' tareas en juego');
       if(avail()<D.t*D.n.length&&!confirm('Hay '+avail()+' tareas para repartir '+D.t*D.n.length+': algunas saldrán a más de una persona. ¿Seguir?'))return;
       const s=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join('');
-      share=true;go('#p='+encode({n:D.n,t:D.t,i:D.i,s,x:D.x,c:D.c}));return}
+      share=true;go('#p='+encode({v:VER,n:D.n,t:D.t,i:D.i,s,x:D.x,c:D.c}));return}
     case'last':go(ls.get('last',''));return;
     case'new':if(confirm('¿Preparar otra partida? Esta seguirá funcionando con su enlace.')){share=false;go('')}return;
     case'share':if(navigator.share)navigator.share({title:'Impostor en Casa',text:'Entra y elige tu nombre:',url:location.href}).catch(()=>{});
@@ -185,13 +210,13 @@ document.addEventListener('click',e=>{
   }
   render();
 });
-document.addEventListener('change',e=>{const x=e.target.dataset.x;if(x===undefined)return;D.x=D.x.filter(v=>v!==+x);if(!e.target.checked)D.x.push(+x);saveD();render()});
+document.addEventListener('change',e=>{if(e.target.id==='tz'){D.z=+e.target.value;saveD();return}const x=e.target.dataset.x;if(x===undefined)return;D.x=D.x.filter(v=>v!==+x);if(!e.target.checked)D.x.push(+x);saveD();render()});
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.dataset.f==='name'){const n=clean($('#nm').value,16);if(!n)return;
     if(D.n.length>=MAXP)return toast('Máximo '+MAXP+' jugadores');
     if(D.n.some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ya hay alguien con ese nombre');
     D.n.push(n);saveD();render();$('#nm').focus();
-  }else{const t=clean($('#tk').value,100);if(!t)return;if(D.c.length>=MAXC)return toast('Máximo '+MAXC+' tareas propias');D.c.push(t);saveD();render();$('#tk').focus()}
+  }else{const t=clean($('#tk').value,130);if(!t)return;if(D.c.length>=MAXC)return toast('Máximo '+MAXC+' tareas propias');D.c.push([D.z,t]);saveD();render();$('#tk').focus()}
 });
 const hide=()=>document.querySelectorAll('.role.show').forEach(e=>e.classList.remove('show'));
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('[data-hold]');if(r)r.classList.add('show')});
