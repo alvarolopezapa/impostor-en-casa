@@ -237,6 +237,8 @@ function checkWin(){
   let w=null;
   if(impAlive===0) w={side:'crew',reason:'Todos los impostores han sido expulsados'};
   else if(pr.total>0 && pr.done>=pr.total) w={side:'crew',reason:'¡La tripulación ha completado todas las tareas!'};
+  // con 3 jugadores, igualarse en número acabaría la partida en la primera muerte
+  else if(S.players.length<=3){ if(crewAlive===0) w={side:'imp',reason:'No queda nadie de la tripulación'}; }
   else if(impAlive>=crewAlive) w={side:'imp',reason:'Los impostores igualan en número a la tripulación'};
   if(w){ S.winner=w; S.phase='end'; S.meeting=null; S.result=null; return true; }
   return false;
@@ -542,7 +544,7 @@ function renderLobby(){
   if(V.isHost){
     const n=V.players.length;
     h+=`<button class="btn red" data-act="start" ${n<3?'disabled':''}>🚀 Empezar partida</button>
-      <div class="center mut" style="font-size:14px">${n<3?'Hacen falta al menos 3 jugadores.':n<5?'Funciona, pero lo ideal es ser 5 o más.':'Todo listo. ¡Que empiece la desconfianza!'}</div>`;
+      <div class="center mut" style="font-size:14px">${n<3?'Hacen falta al menos 3 jugadores.':n===3?'Con 3, el impostor gana si elimina a los otros dos.':n<5?'Funciona, pero lo ideal es ser 5 o más.':'Todo listo. ¡Que empiece la desconfianza!'}</div>`;
   } else h+=`<div class="waiting">⏳ Esperando a que el anfitrión empiece la partida…</div>`;
   return h;
 }
@@ -554,7 +556,7 @@ function stepper(k,label,sub,val){
 function cfgCard(){
   const c=V.cfg, n=V.players.length;
   return `<div class="card"><h3>Ajustes</h3>
-    ${stepper('imps','Impostores','5–7 jug: 1 · 8–12: 2 · 13+: 3', c.imps? c.imps : 'Auto ('+V.nImps+')')}
+    ${stepper('imps','Impostores','3–7 jug: 1 · 8–12: 2 · 13+: 3', c.imps? c.imps : 'Auto ('+V.nImps+')')}
     ${stepper('tasks','Tareas por persona','',c.tasks)}
     ${stepper('discuss','Tiempo de debate','',fmtS(c.discuss))}
     ${stepper('vote','Tiempo de votación','',fmtS(c.vote))}
