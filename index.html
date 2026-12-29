@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e22">
+<title>Impostor en Casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#0a0e22;--card:#131a3b;--card2:#1a2252;--line:#2a3472;--txt:#eef2ff;--mut:#9aa4d4;--red:#ff3b5c;--cyan:#33e3ff;--green:#2fe08a;--yellow:#ffd84d;--orange:#ff9a3c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:Nunito,system-ui,sans-serif;font-weight:700}
+body{min-height:100vh;background:
+ radial-gradient(900px 500px at 85% -10%,#3a1f8a55,transparent 70%),
+ radial-gradient(800px 500px at -15% 105%,#0d5a7a55,transparent 70%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:
+ radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 33% 72%,#fff,transparent),
+ radial-gradient(1.2px 1.2px at 58% 12%,#fff,transparent),radial-gradient(1px 1px at 78% 44%,#fff,transparent),
+ radial-gradient(1.5px 1.5px at 90% 82%,#fff,transparent),radial-gradient(1px 1px at 46% 90%,#fff,transparent),
+ radial-gradient(1px 1px at 22% 50%,#cfe,transparent),radial-gradient(1.2px 1.2px at 66% 62%,#fce,transparent)}
+#app{position:relative;max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+h3{margin:0 0 10px;font-size:18px;font-weight:900}
+.mut{color:var(--mut)} .tiny{font-size:12px;color:var(--mut);word-break:break-all;margin-top:6px} .center{text-align:center}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 10px 30px #0007}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:900 17px Nunito,system-ui;color:#fff;background:linear-gradient(180deg,#5566ff,#3442d6);box-shadow:0 5px 0 #1f2785;margin:12px 0;cursor:pointer;letter-spacing:.2px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1f2785}
+.btn.red{background:linear-gradient(180deg,#ff5874,#e0264a);box-shadow:0 5px 0 #861028}
+.btn.green{background:linear-gradient(180deg,#36e895,#18b469);box-shadow:0 5px 0 #0b6b3c;color:#04210f}
+.btn.orange{background:linear-gradient(180deg,#ffb15c,#f07f1e);box-shadow:0 5px 0 #8a430a;color:#2a1300}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);box-shadow:none;color:var(--mut)}
+.btn.outline{background:#0f1536;border:1.5px solid #4252c8;box-shadow:none}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.sm{padding:11px;font-size:15px;margin:8px 0}
+input[type=text]{width:100%;padding:15px 16px;border-radius:14px;border:1.5px solid var(--line);background:#0b1030;color:var(--txt);font:800 18px Nunito,system-ui;outline:none;margin:6px 0 4px}
+input[type=text]:focus{border-color:var(--cyan)}
+label.lbl,.lbl{display:block;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);margin-top:8px}
+.err{background:#3a0f1d;border:1px solid #7a1d36;color:#ffb3c2;padding:12px;border-radius:12px;margin:10px 0}
+.warn{color:var(--yellow);font-size:14px;margin-top:8px}
+/* hero */
+.hero{text-align:center;padding:28px 0 8px}
+.emblem{width:110px;height:110px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 35% 30%,#ff6b86,#b3123a 60%,#4a0618);box-shadow:0 0 0 6px #ff3b5c22,0 0 50px #ff3b5c88;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #ff3b5c11,0 0 70px #ff3b5caa}}
+.logo{font-family:Bungee,system-ui;font-size:44px;line-height:.95;color:#fff;text-shadow:0 4px 0 #b3123a,0 0 30px #ff3b5c66}
+.logo span{display:block;font-size:26px;color:var(--cyan);text-shadow:0 3px 0 #0b5a72,0 0 24px #33e3ff66;margin-top:6px}
+.sub{color:var(--mut);margin:14px auto 6px;max-width:320px}
+.how ol{margin:0;padding-left:20px;color:var(--mut)} .how li{margin:6px 0}
+/* top bar */
+.top{display:flex;align-items:center;gap:8px}
+.logo-s{font-family:Bungee,system-ui,sans-serif;font-size:18px;flex:1;color:#fff}
+.logo-s span{color:var(--cyan);font-size:12px;margin-left:6px}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#0b1030;border:1px solid var(--line);font-size:12px;color:var(--mut);font-weight:800}
+.pill.off{color:#ffb3c2;border-color:#7a1d36}
+.pill.on{color:var(--green);border-color:#1d6b45}
+.x{border:1px solid var(--line);background:#0b1030;color:var(--mut);width:36px;height:36px;border-radius:12px;font-size:16px;cursor:pointer;flex:none}
+/* players */
+.av{border-radius:50%;display:grid;place-items:center;font-weight:900;color:#0a0e22;flex:none;position:relative;box-shadow:inset 0 -5px 0 #0003,0 0 0 2px #ffffff22}
+.av.dead{filter:grayscale(1);opacity:.45}
+.plist{display:grid;gap:8px}
+.prow{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;background:#0c1234}
+.prow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow.dead b{text-decoration:line-through;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.gcell{text-align:center;font-size:13px}.gcell .av{margin:0 auto 6px}
+.code{font-family:Bungee,system-ui,sans-serif;font-size:46px;letter-spacing:8px;color:var(--cyan);text-shadow:0 0 24px #33e3ff66}
+.qr{background:#fff;border-radius:16px;padding:10px;width:190px;margin:14px auto 4px}
+.qr svg{display:block;width:100%;height:auto}
+/* steppers */
+.cfg{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff10}
+.cfg:last-child{border:0}
+.cfg .k{font-size:15px}.cfg .k small{display:block;color:var(--mut);font-size:12px;font-weight:700}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:#fff;font:900 20px Nunito,system-ui,sans-serif;cursor:pointer}
+.step span{min-width:64px;text-align:center;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:9px 13px;border-radius:99px;border:1.5px solid var(--line);background:#0b1030;color:var(--mut);font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.chip.on{background:#1b3a6b;border-color:var(--cyan);color:#fff}
+.switch{display:flex;align-items:center;gap:12px;margin:14px 0 4px;cursor:pointer}
+.switch input{display:none}
+.switch .sl{width:52px;height:30px;border-radius:99px;background:#2a3472;position:relative;flex:none;transition:.2s}
+.switch .sl::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+.sl{background:var(--green)}
+.switch input:checked+.sl::after{left:25px}
+/* game */
+.me{display:flex;align-items:center;gap:14px}
+.big{font-size:22px;font-weight:900}
+.bar{height:16px;border-radius:99px;background:#0b1030;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2fe08a,#33e3ff);box-shadow:0 0 14px #33e3ff88;transition:width .6s}
+.role{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;text-align:center;padding:26px 16px;border-radius:22px;margin:14px 0;cursor:pointer;border:2px dashed #3b4796;background:#0c1234}
+.role .eye{font-size:40px}
+.role.imp{border:2px solid var(--red);background:radial-gradient(circle at 50% 0,#5a0a20,#1a0610);box-shadow:0 0 40px #ff3b5c55}
+.role.crew{border:2px solid var(--cyan);background:radial-gradient(circle at 50% 0,#0b4660,#08142a);box-shadow:0 0 40px #33e3ff44}
+.rt{font-family:Bungee,system-ui,sans-serif;font-size:34px;margin:6px 0 10px}
+.role.imp .rt{color:var(--red)}.role.crew .rt{color:var(--cyan)}
+.task{display:flex;gap:12px;align-items:center;padding:13px;border-radius:14px;background:#0c1234;margin:8px 0;cursor:pointer;border:1px solid transparent;transition:.15s}
+.task:active{border-color:var(--cyan)}
+.chk{width:30px;height:30px;border-radius:10px;border:2px solid #3b4796;flex:none;display:grid;place-items:center;font-size:16px;color:#04210f}
+.task.done{opacity:.55}.task.done .t{text-decoration:line-through}
+.task.done .chk{background:var(--green);border-color:var(--green)}
+.task .c{font-size:20px;flex:none}
+.ghost{border-color:#5b5f88;background:linear-gradient(180deg,#22264a,#171a36)}
+.timer{font-family:Bungee,system-ui,sans-serif;font-size:56px;line-height:1;margin-top:6px}
+.alarmc{text-align:center;border-color:var(--red);background:radial-gradient(circle at 50% 0,#6a0b25,#1a0610);animation:flash .5s ease-in-out 6 alternate}
+@keyframes flash{to{box-shadow:0 0 60px #ff3b5ccc}}
+.siren{font-family:Bungee,system-ui,sans-serif;font-size:24px;color:#fff;text-shadow:0 0 20px #ff3b5c}
+.vote{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;background:#0c1234;border:1.5px solid var(--line);color:var(--txt);font:800 17px Nunito,system-ui,sans-serif;margin:8px 0;cursor:pointer;text-align:left}
+.vote:active{border-color:var(--red)}
+.ok{color:var(--green)}
+.eject{text-align:center;padding:30px 16px}
+.eject .av{margin:0 auto 16px;animation:spin 3s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.win{text-align:center;padding:30px 16px}
+.win .rt{font-size:30px}
+.win.crew{border-color:var(--cyan);box-shadow:0 0 50px #33e3ff55}
+.win.imp{border-color:var(--red);box-shadow:0 0 50px #ff3b5c66}
+.tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:900}
+.tag.imp{background:#ff3b5c;color:#fff}.tag.crew{background:#1b3a6b;color:var(--cyan)}
+details summary{cursor:pointer;color:var(--mut);font-weight:800;list-style:none}
+details summary::before{content:"⚙️ "}
+#ov{position:fixed;inset:0;background:#05071acc;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#ov .sheet{width:100%;max-width:520px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line);max-height:85vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;transition:.3s;opacity:0;z-index:30;max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.spin{width:48px;height:48px;border:5px solid #2a3472;border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite;margin:30px auto 16px}
+.waiting{text-align:center;color:var(--mut);padding:18px;border:1.5px dashed var(--line);border-radius:18px;margin:14px 0}
+.row-between{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+/* ============ DATOS ============ */
+const NS = 'impcasa-v1-';
+const MAX_PLAYERS = 15;
+const COLORS = ['#ff4d5e','#3d7bff','#2fe08a','#ff6ad5','#ff9a3c','#ffe14d','#9b5cff','#38e1e8','#b6f23c','#e9eef7','#a8714a','#ff8a7a','#6d7591','#c7a4ff','#2fb39a'];
+const CATS = {
+  casa: {label:'🧹 Casa', ico:'🧹', list:[
+    'Friega 3 cosas del fregadero','Dobla 5 prendas de ropa','Pon la mesa para 2 personas',
+    'Recoge 10 objetos que estén fuera de su sitio','Limpia un espejo o un cristal','Ordena los zapatos de la entrada',
+    'Saca brillo a un grifo','Coloca los cojines del sofá en perfecto orden','Llena una jarra de agua y déjala en la mesa',
+    'Barre una habitación (o finge MUY bien que barres)','Ordena un cajón de la cocina','Haz una cama, la que sea',
+    'Ordena los mandos a distancia por tamaño','Pasa un trapo por la mesa','Ordena las especias por colores',
+    'Riega una planta (o háblale con cariño si no tiene sed)','Saca la basura hasta la puerta','Empareja 3 pares de calcetines']},
+  ridiculas: {label:'🤪 Ridículas', ico:'🤪', list:[
+    'Cruza el pasillo reptando como un caracol','Habla con acento andaluz cerrado durante 2 minutos',
+    'Camina como un pingüino hasta la cocina y vuelve','Haz una reverencia solemne a una planta',
+    'Canta un estribillo a un electrodoméstico','Hazte un selfie con cara de sorpresa junto a la nevera',
+    'Quédate como una estatua 30 segundos en un sitio visible','Saluda a los 3 siguientes que veas como si fueran la realeza',
+    'Lleva una cuchara por la casa como si fuera un trofeo','Baila como un robot durante 15 segundos',
+    'Imita a un gato durante 20 segundos','Ponte un calcetín en la mano y preséntaselo a alguien como tu amigo',
+    'Narra lo que haces como un documental durante 1 minuto','Ve de una habitación a otra andando hacia atrás',
+    'Haz de presentador del tiempo frente a una ventana','Susurra "todo va bien" a una lámpara']},
+  fisicas: {label:'💪 Físicas', ico:'💪', list:[
+    'Haz 10 sentadillas','Haz 15 saltos de tijera','Aguanta 30 segundos en plancha',
+    'Sube y baja un escalón 10 veces','Toca el suelo con las manos 10 veces','Corre 20 segundos sin moverte del sitio',
+    'Aguanta 20 segundos a la pata coja con los ojos cerrados','Haz 5 flexiones (valen de rodillas)',
+    'Da 10 vueltas a los brazos como un molino','Haz 10 zancadas por el pasillo']},
+  sociales: {label:'🗣️ Sociales', ico:'🗣️', list:[
+    'Consigue que alguien te diga la hora sin pedírsela directamente','Choca los cinco con 3 personas distintas',
+    'Haz reír a alguien sin decir ni una palabra','Averigua el segundo apellido de alguien',
+    'Consigue que alguien te dé un objeto sin pedírselo','Cuéntale un chiste malo a alguien',
+    'Hazle un cumplido a 2 personas','Consigue que alguien diga la palabra "plátano"',
+    'Pregunta a alguien cuál es su comida favorita','Consigue que alguien se siente en otro sitio']}
+};
+const DEF_CFG = {imps:0, tasks:5, cats:['casa','ridiculas','fisicas','sociales'], discuss:90, vote:45, cooldown:60, meetings:1};
+const CFG_RANGE = {imps:[0,3,1], tasks:[3,10,1], discuss:[30,240,15], vote:[15,120,15], cooldown:[20,180,10], meetings:[0,3,1]};
+const autoImps = n => n>=13 ? 3 : n>=8 ? 2 : 1;
+
+/* ============ UTILIDADES ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => {a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt = ms => {const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const fmtS = s => s>=60 ? (s%60? Math.floor(s/60)+'m '+(s%60)+'s' : (s/60)+' min') : s+' s';
+const randCode = () => Array.from({length:4},()=> 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+const ls = {get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}, del:k=>{try{localStorage.removeItem(k)}catch{}}};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600)}
+function av(p,size=44){return `<div class="av${p.dead?' dead':''}" style="width:${size}px;height:${size}px;background:${p.color};font-size:${Math.round(size*.42)}px">${esc((p.name||'?').trim()[0]||'?').toUpperCase()}</div>`}
+const shareLink = code => location.href.split('#')[0].split('?')[0] + '?sala=' + code;
+
+let myPid = ls.get('ic_pid'); if(!myPid){ myPid = 'p'+Math.random().toString(36).slice(2,10); ls.set('ic_pid',myPid); }
+
+/* ============ ESTADO GLOBAL ============ */
+let role = null;      // 'host' | 'client' | null
+let peer = null, conn = null;
+let S = null;         // estado completo (solo anfitrión)
+let V = null;         // mi vista personal
+const conns = {};     // pid -> conexión (anfitrión)
+const params = new URLSearchParams(location.search);
+const ui = {scr: params.get('sala') ? 'join' : 'home', code: (params.get('sala')||'').toUpperCase(), name: ls.get('ic_name',''), err:'', reveal:false, kill:false, offline:false};
+
+/* ============ SONIDO / PANTALLA ============ */
+let actx=null, wl=null;
+function unlock(){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch{} try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch{} wake(); }
+async function wake(){ try{ if('wakeLock' in navigator && !wl){ wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>wl=null); } }catch{} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && role) wake(); });
+function beep(freqs,dur=.16,type='square'){ if(!actx) return; const t0=actx.currentTime; freqs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=t0+i*dur;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.05);}); }
+const alarm = () => { beep([880,620,880,620,880,620,880,620]); navigator.vibrate && navigator.vibrate([400,120,400,120,400]); };
+
+/* ============ ANFITRIÓN: LÓGICA DEL JUEGO ============ */
+const findP = id => S.players.find(p=>p.id===id);
+function uniqueName(name,id){ name=(name||'Jugador').trim().slice(0,16)||'Jugador'; let n=name,i=2; while(S.players.some(p=>p.id!==id && p.name.toLowerCase()===n.toLowerCase())) n=name+' '+(i++); return n; }
+function newPlayer(id,name){ const used=S.players.map(p=>p.color); const color=COLORS.find(c=>!used.includes(c))||COLORS[S.players.length%COLORS.length];
+  return {id,name:uniqueName(name,id),color,alive:true,deadPublic:false,isImp:false,tasks:[],meetingsLeft:0,killAt:0,connected:true}; }
+
+function progress(){ const t=S.players.filter(p=>!p.isImp).flatMap(p=>p.tasks); return {done:t.filter(x=>x.done).length,total:t.length}; }
+
+function hostStart(){
+  const n=S.players.length; if(n<3) return toast('Hacen falta al menos 3 jugadores');
+  let k = S.cfg.imps || autoImps(n); k = Math.max(1, Math.min(k, Math.floor((n-1)/2)));
+  const ids = shuffle(S.players.map(p=>p.id)).slice(0,k);
+  const pool = S.cfg.cats.flatMap(c=>CATS[c].list.map(txt=>({txt,cat:c})));
+  let deck = [];
+  const now = Date.now();
+  for(const p of shuffle(S.players)){
+    p.isImp = ids.includes(p.id); p.alive=true; p.deadPublic=false; p.meetingsLeft=S.cfg.meetings;
+    p.killAt = p.isImp ? now + S.cfg.cooldown*1000 : 0;
+    p.tasks = [];
+    let guard=0;
+    while(p.tasks.length < Math.min(S.cfg.tasks,pool.length) && guard++<500){
+      if(!deck.length) deck = shuffle(pool);
+      const t = deck.pop();
+      if(!p.tasks.some(x=>x.txt===t.txt)) p.tasks.push({...t,done:false});
+    }
+  }
+  S.phase='playing'; S.meeting=null; S.result=null; S.winner=null;
+  pushAll();
+}
+
+function checkWin(){
+  if(!['playing','meeting','result'].includes(S.phase)) return false;
+  const crewAlive=S.players.filter(p=>p.alive&&!p.isImp).length, impAlive=S.players.filter(p=>p.alive&&p.isImp).length;
+  const pr=progress();
+  let w=null;
+  if(impAlive===0) w={side:'crew',reason:'Todos los impostores han sido expulsados'};
+  else if(pr.total>0 && pr.done>=pr.total) w={side:'crew',reason:'¡La tripulación ha completado todas las tareas!'};
+  else if(impAlive>=crewAlive) w={side:'imp',reason:'Los impostores igualan en número a la tripulación'};
+  if(w){ S.winner=w; S.phase='end'; S.meeting=null; S.result=null; return true; }
+  return false;
+}
+
+function startMeeting(p,kind){
+  const newDead=S.players.filter(x=>!x.alive&&!x.deadPublic).map(x=>({name:x.name,color:x.color}));
+  S.players.forEach(x=>{ if(!x.alive) x.deadPublic=true; });
+  S.meeting={kind,caller:p?p.name:'el anfitrión',stage:'discuss',ends:Date.now()+S.cfg.discuss*1000,votes:{},newDead};
+  S.phase='meeting';
+}
+
+function endVote(){
+  const m=S.meeting, cnt={}; let skip=0;
+  for(const p of S.players.filter(x=>x.alive)){ const v=m.votes[p.id]; if(!v) continue; if(v==='skip') skip++; else cnt[v]=(cnt[v]||0)+1; }
+  let best=null,bestN=0,tie=false;
+  for(const [id,n] of Object.entries(cnt)){ if(n>bestN){best=id;bestN=n;tie=false} else if(n===bestN) tie=true; }
+  let ej=null, reason='';
+  if(!best) reason = Object.keys(m.votes).length ? 'skip' : 'novotes';
+  else if(tie) reason='tie';
+  else if(skip>=bestN) reason='skip';
+  else { const p=findP(best); p.alive=false; p.deadPublic=true; ej={name:p.name,color:p.color,isImp:p.isImp}; }
+  S.result={ej,reason,skip,tally:Object.entries(cnt).map(([id,n])=>{const p=findP(id);return {name:p.name,color:p.color,n}}).sort((a,b)=>b.n-a.n),
+    impsLeft:S.players.filter(x=>x.isImp&&x.alive).length, until:Date.now()+9000};
+  S.phase='result';
+}
+
+function afterResult(){
+  if(checkWin()) return;
+  S.phase='playing'; S.meeting=null; S.result=null;
+  const now=Date.now(); S.players.forEach(p=>{ if(p.isImp) p.killAt=now+S.cfg.cooldown*1000; });
+}
+
+function hostMsg(pid,m){
+  const p=findP(pid); if(!p) return;
+  const now=Date.now();
+  switch(m.t){
+    case 'task': { if(S.phase!=='playing') break; const t=p.tasks[m.i]; if(t){ t.done=!t.done; if(!p.isImp) checkWin(); } break; }
+    case 'kill': { if(S.phase!=='playing'||!p.isImp||!p.alive||now<p.killAt) break;
+      const v=findP(m.target); if(!v||!v.alive||v.isImp) break;
+      v.alive=false; v.deadPublic=false; p.killAt=now+S.cfg.cooldown*1000; checkWin(); break; }
+    case 'dead': { if(S.phase==='playing'&&p.alive&&!p.isImp){ p.alive=false; p.deadPublic=false; checkWin(); } break; }
+    case 'meeting': { if(S.phase!=='playing'||!p.alive) break;
+      if(m.kind==='emergency'){ if(p.meetingsLeft<=0) break; p.meetingsLeft--; }
+      startMeeting(p, m.kind==='body'?'body':'emergency'); break; }
+    case 'vote': { const mt=S.meeting; if(S.phase!=='meeting'||mt.stage!=='vote'||!p.alive||mt.votes[pid]) break;
+      if(m.target!=='skip'){ const t=findP(m.target); if(!t||!t.alive) break; }
+      mt.votes[pid]=m.target;
+      if(S.players.filter(x=>x.alive).every(x=>mt.votes[x.id])) endVote();
+      break; }
+    default: return;
+  }
+  pushAll();
+}
+
+function hostTick(){
+  if(role!=='host'||!S) return;
+  const now=Date.now(); let ch=false;
+  if(S.phase==='meeting' && now>=S.meeting.ends){
+    if(S.meeting.stage==='discuss'){ S.meeting.stage='vote'; S.meeting.ends=now+S.cfg.vote*1000; } else endVote();
+    ch=true;
+  } else if(S.phase==='result' && now>=S.result.until){ afterResult(); ch=true; }
+  if(ch) pushAll();
+}
+setInterval(hostTick,500);
+
+function buildView(pid){
+  const p = pid ? findP(pid) : null, now=Date.now();
+  const nImps = S.phase==='lobby' ? Math.max(1,Math.min(S.cfg.imps||autoImps(S.players.length),Math.floor((S.players.length-1)/2)||1)) : S.players.filter(x=>x.isImp).length;
+  const v = {
+    code:S.code, phase:S.phase, cfg:S.cfg, isBoard:!p, isHost:true, hostPid:S.hostPlays?myPid:null, online:!!(peer&&peer.open), nImps,
+    players:S.players.map(x=>({id:x.id,name:x.name,color:x.color,connected:x.connected,dead:!x.alive&&x.deadPublic})),
+    prog: progress(),
+    me: p ? {id:p.id,name:p.name,color:p.color,alive:p.alive,isImp:p.isImp,meetingsLeft:p.meetingsLeft,killIn:p.isImp?Math.max(0,p.killAt-now):0,
+             tasks:p.tasks.map(t=>({txt:t.txt,cat:t.cat,done:t.done}))} : null,
+    allies: p&&p.isImp ? S.players.filter(x=>x.isImp&&x.id!==p.id).map(x=>x.name) : [],
+    targets: p&&p.isImp&&p.alive&&S.phase==='playing' ? S.players.filter(x=>x.alive&&!x.isImp).map(x=>({id:x.id,name:x.name,color:x.color})) : [],
+    meeting: S.meeting ? {kind:S.meeting.kind,caller:S.meeting.caller,stage:S.meeting.stage,remain:S.meeting.ends-now,
+             voted:Object.keys(S.meeting.votes),myVote:p?S.meeting.votes[p.id]||null:null,newDead:S.meeting.newDead} : null,
+    result: S.result ? {...S.result, remain:S.result.until-now} : null,
+    winner: S.winner ? {...S.winner, roles:S.players.map(x=>({name:x.name,color:x.color,isImp:x.isImp,alive:x.alive}))} : null
+  };
+  if(p) v.isHost = (p.id===myPid);
+  return v;
+}
+
+function pushAll(){
+  if(role!=='host'||!S) return;
+  ls.set('ic_host',{S,at:Date.now()});
+  for(const [pid,c] of Object.entries(conns)){ if(c.open){ try{ c.send({t:'view',v:buildView(pid)}) }catch{} } }
+  setView(buildView(S.hostPlays?myPid:null));
+}
+
+/* ============ ANFITRIÓN: RED ============ */
+function createRoom(name,plays){
+  role='host';
+  S={code:randCode(),phase:'lobby',cfg:JSON.parse(JSON.stringify(DEF_CFG)),players:[],hostPlays:plays,meeting:null,result:null,winner:null};
+  if(plays) S.players.push(newPlayer(myPid,name));
+  openHostPeer(0); pushAll();
+}
+function resumeHost(){
+  const saved=ls.get('ic_host'); if(!saved) return;
+  role='host'; S=saved.S; S.players.forEach(p=>p.connected = (p.id===myPid));
+  // retrasa los temporizadores lo que haya durado la caída
+  const gap=Date.now()-saved.at;
+  if(S.meeting) S.meeting.ends+=gap; if(S.result) S.result.until+=gap;
+  S.players.forEach(p=>{ if(p.killAt) p.killAt+=gap; });
+  openHostPeer(0); pushAll();
+}
+function openHostPeer(tries){
+  if(peer){ try{peer.destroy()}catch{} }
+  if(typeof Peer==='undefined'){ toast('No se pudo cargar la librería de conexión. ¿Tienes internet?'); return; }
+  peer = new Peer(NS+S.code);
+  peer.on('open',()=>pushAll());
+  peer.on('connection',onHostConn);
+  peer.on('disconnected',()=>setTimeout(()=>{ try{ if(peer&&!peer.destroyed) peer.reconnect() }catch{} },1500));
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){
+      const others=S.players.filter(p=>p.id!==myPid).length;
+      if(S.phase==='lobby' && others===0){ S.code=randCode(); openHostPeer(0); pushAll(); }
+      else if(tries<20){ setTimeout(()=>{ if(role==='host') openHostPeer(tries+1) },3000); }
+      else toast('No se pudo recuperar la sala. Crea una nueva.');
+    } else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){ pushAll(); }
+    else if(e.type==='browser-incompatible'){ toast('Tu navegador no es compatible. Prueba con Chrome o Safari actualizados.'); }
+  });
+}
+function onHostConn(c){
+  c.on('data',d=>{
+    if(!d||typeof d!=='object') return;
+    if(d.t==='join') hostJoin(d,c);
+    else if(c._pid && conns[c._pid]===c) hostMsg(c._pid,d);
+  });
+  c.on('close',()=>{ const pid=c._pid; if(pid && conns[pid]===c){ delete conns[pid]; const p=findP(pid); if(p){ p.connected=false; pushAll(); } } });
+}
+function hostJoin(d,c){
+  const reject = msg => { try{ c.send({t:'err',msg}) }catch{}; setTimeout(()=>{ try{c.close()}catch{} },600); };
+  if(typeof d.pid!=='string' || d.pid===myPid && S.hostPlays) return reject('Identificador no válido');
+  let p=findP(d.pid);
+  if(!p){
+    if(S.phase!=='lobby') return reject('La partida ya ha empezado. Espera a la siguiente.');
+    if(S.players.length>=MAX_PLAYERS) return reject('La sala está llena ('+MAX_PLAYERS+' jugadores).');
+    p=newPlayer(d.pid,String(d.name||'')); S.players.push(p);
+  } else if(S.phase==='lobby' && d.name){ p.name=uniqueName(String(d.name),p.id); }
+  const old=conns[p.id]; c._pid=p.id; conns[p.id]=c; p.connected=true;
+  if(old && old!==c){ try{old.close()}catch{} }
+  pushAll();
+}
+function hostKick(id){
+  const c=conns[id]; if(c){ try{ c.send({t:'err',msg:'El anfitrión te ha sacado de la sala.'}) }catch{}; delete conns[id]; setTimeout(()=>{try{c.close()}catch{}},500); }
+  S.players=S.players.filter(p=>p.id!==id); pushAll();
+}
+
+/* ============ CLIENTE: RED ============ */
+let rcT=null, openT=null;
+function joinRoom(code,name){
+  role='client'; V=null; ui.code=code; ui.name=name; ui.err=''; ui.scr='connecting'; ui.offline=false;
+  ls.set('ic_name',name); render();
+  if(typeof Peer==='undefined'){ ui.err='No se pudo cargar la librería de conexión. ¿Tienes internet?'; role=null; ui.scr='join'; return render(); }
+  if(peer){ try{peer.destroy()}catch{} }
+  peer=new Peer();
+  peer.on('open',connectHost);
+  peer.on('disconnected',()=>setTimeout(()=>{ try{ if(peer&&!peer.destroyed) peer.reconnect() }catch{} },1500));
+  peer.on('error',e=>{
+    if(role!=='client') return;
+    if(e.type==='peer-unavailable' && !V){ ui.err='No encuentro la sala '+ui.code+'. Comprueba el código y que el anfitrión tenga la app abierta.'; ui.scr='join'; role=null; render(); return; }
+    ui.offline=true; render(); scheduleReconnect();
+  });
+}
+function connectHost(){
+  if(role!=='client') return;
+  { const old=conn; conn=null; if(old){ try{old.close()}catch{} } } // soltar antes de cerrar: si no, su 'close' provoca otra reconexión
+  const c = conn = peer.connect(NS+ui.code,{reliable:true});
+  c.on('open',()=>{ ui.offline=false; c.send({t:'join',pid:myPid,name:ui.name}); render(); });
+  c.on('data',onClientData);
+  c.on('close',()=>{ if(role!=='client'||conn!==c) return; ui.offline=true; render(); scheduleReconnect(); });
+  clearTimeout(openT); openT=setTimeout(()=>{ if(conn===c && !c.open && role==='client'){ ui.offline=true; render(); scheduleReconnect(); } },12000);
+}
+function scheduleReconnect(){
+  if(rcT) return;
+  rcT=setTimeout(()=>{ rcT=null; if(role!=='client') return;
+    if(conn&&conn.open){ ui.offline=false; render(); return; }
+    if(!peer||peer.destroyed){ joinRoom(ui.code,ui.name); return; }
+    if(peer.disconnected){ try{peer.reconnect()}catch{} }
+    if(peer.open) connectHost(); else scheduleReconnect();
+  },2500);
+}
+function onClientData(d){
+  if(!d||typeof d!=='object') return;
+  if(d.t==='view'){ ui.scr='game'; setView(d.v); }
+  else if(d.t==='err'){ const msg=d.msg; leave(true); ui.err=msg; ui.scr='join'; render(); }
+}
+
+function send(m){
+  if(role==='host') hostMsg(myPid,m);
+  else if(conn&&conn.open) conn.send(m);
+  else toast('Sin conexión con el anfitrión…');
+}
+
+function setView(v){
+  const prev=V; V=v; V._at=Date.now();
+  if(V.phase==='meeting' && (!prev||prev.phase!=='meeting')) alarm();
+  if(V.phase==='end' && prev && prev.phase!=='end') beep([523,659,784,1047],.18,'triangle');
+  if(V.phase==='playing' && prev && prev.phase==='lobby'){ ui.reveal=false; beep([392,523],.15,'triangle'); navigator.vibrate&&navigator.vibrate(200); }
+  if(prev && prev.me && V.me && prev.me.alive && !V.me.alive && V.phase==='playing'){ navigator.vibrate&&navigator.vibrate([600]); }
+  if(V.phase!=='playing'||!V.me||!V.me.alive) ui.kill=false;
+  render();
+}
+
+function leave(silent){
+  if(role==='host'){ ls.del('ic_host'); Object.values(conns).forEach(c=>{try{c.send({t:'err',msg:'El anfitrión ha cerrado la sala.'})}catch{}}); }
+  role=null; V=null; S=null; clearTimeout(rcT); rcT=null;
+  setTimeout(()=>{ try{conn&&conn.close()}catch{}; try{peer&&peer.destroy()}catch{}; conn=null; peer=null; for(const k in conns) delete conns[k]; }, silent?0:300);
+  ui.scr='home'; ui.err=''; ui.reveal=false; ui.kill=false; ui.offline=false;
+  history.replaceState(null,'',location.pathname);
+  render();
+}
+
+/* ============ VISTAS ============ */
+function render(){
+  const a=$('#app');
+  let h='';
+  if(role && V) h = renderGame();
+  else if(ui.scr==='create') h = renderCreate();
+  else if(ui.scr==='join') h = renderJoin();
+  else if(ui.scr==='connecting') h = renderConnecting();
+  else h = renderHome();
+  const abierto=!!a.querySelector('details[open]');
+  a.innerHTML = h;
+  if(abierto){ const d=a.querySelector('details'); if(d) d.open=true; }
+  tick();
+}
+
+function renderHome(){
+  const saved=ls.get('ic_host');
+  const canResume = saved && saved.S && saved.S.phase!=='end' && Date.now()-saved.at < 4*3600e3;
+  return `<div class="hero"><div class="emblem">🔪</div><div class="logo">IMPOSTOR<span>EN CASA</span></div>
+    <div class="sub">Tareas absurdas, un traidor entre vosotros y mucha sospecha.</div></div>
+    ${canResume?`<div class="card"><b>Tienes una sala abierta (${esc(saved.S.code)})</b><button class="btn green sm" data-act="resume">Reanudar sala</button></div>`:''}
+    <button class="btn red" data-act="go-create">Crear partida</button>
+    <button class="btn outline" data-act="go-join">Unirme con código</button>
+    <div class="card how"><h3>¿Cómo se juega?</h3><ol>
+      <li>Alguien crea la sala y comparte el enlace o el QR.</li>
+      <li>Cada uno ve en secreto su rol y sus tareas en su móvil.</li>
+      <li>La tripulación hace sus tareas por la casa. El impostor finge… y mata con un toque en el hombro.</li>
+      <li>Si encuentras un cadáver, ¡repórtalo! Debatid, votad y expulsad.</li></ol></div>`;
+}
+function renderCreate(){
+  return `<div class="top"><button class="x" data-act="home">←</button><div class="logo-s">Crear partida</div></div>
+    <div class="card"><label class="lbl">Tu nombre</label><input type="text" id="nm" maxlength="16" placeholder="Ej. Álvaro" value="${esc(ui.name)}" autocomplete="off">
+    <label class="switch"><input type="checkbox" id="plays" checked><span class="sl"></span><span>Juego también desde este móvil</span></label>
+    <div class="tiny">Desactívalo si este dispositivo va a ser solo el tablero (un portátil o una tablet en la mesa).</div>
+    <button class="btn red" data-act="create">Crear sala</button></div>`;
+}
+function renderJoin(){
+  return `<div class="top"><button class="x" data-act="home">←</button><div class="logo-s">Unirme</div></div>
+    ${ui.err?`<div class="err">${esc(ui.err)}</div>`:''}
+    <div class="card"><label class="lbl">Código de sala</label><input type="text" id="cd" maxlength="4" placeholder="ABCD" value="${esc(ui.code)}" style="text-transform:uppercase;letter-spacing:6px;font-family:Bungee" autocomplete="off">
+    <label class="lbl">Tu nombre</label><input type="text" id="nm" maxlength="16" placeholder="Tu nombre" value="${esc(ui.name)}" autocomplete="off">
+    <button class="btn" data-act="join">Entrar</button></div>`;
+}
+function renderConnecting(){
+  return `<div class="spin"></div><div class="center"><b>Conectando a la sala ${esc(ui.code)}…</b><div class="mut" style="margin-top:6px">${ui.offline?'Reintentando…':''}</div></div>
+    <button class="btn ghost" data-act="home">Cancelar</button>`;
+}
+
+function topBar(){
+  const net = role==='host' ? (V.online?'':'<span class="pill off">Conectando…</span>') : (ui.offline?'<span class="pill off">Reconectando…</span>':'');
+  return `<div class="top"><div class="logo-s">IMPOSTOR<span>en casa</span></div>${net}<span class="pill">${esc(V.code)}</span><button class="x" data-act="leave" title="Salir">⏻</button></div>`;
+}
+
+function renderGame(){
+  switch(V.phase){
+    case 'lobby': return renderLobby();
+    case 'playing': return V.isBoard ? renderBoard() : renderPlaying();
+    case 'meeting': return renderMeeting();
+    case 'result': return renderResult();
+    case 'end': return renderEnd();
+  }
+  return '';
+}
+
+function playerRow(p,extra=''){
+  return `<div class="prow${p.dead?' dead':''}">${av(p,40)}<b>${esc(p.name)}</b>${extra}</div>`;
+}
+
+function renderLobby(){
+  const link=shareLink(V.code);
+  let h=topBar();
+  if(V.isHost){
+    let qr=''; try{ const q=qrcode(0,'M'); q.addData(link); q.make(); qr=q.createSvgTag({cellSize:4,margin:0,scalable:true}); }catch{}
+    h+=`<div class="card center"><div class="lbl">Código de sala</div><div class="code">${esc(V.code)}</div>
+      ${qr?`<div class="qr">${qr}</div>`:''}
+      <button class="btn" data-act="share">📲 Compartir enlace</button><div class="tiny">${esc(link)}</div>
+      ${location.protocol==='file:'?'<div class="warn">Estás abriendo el archivo en local: súbelo a GitHub Pages para que el enlace funcione en otros móviles.</div>':''}</div>`;
+  }
+  h+=`<div class="card"><div class="row-between"><h3>Tripulación</h3><span class="pill">${V.players.length}/${MAX_PLAYERS}</span></div><div class="plist">`+
+    (V.players.map(p=>playerRow(p,
+      (V.me&&p.id===V.me.id?'<span class="pill on">Tú</span>':'')+
+      (!p.connected&&p.id!==V.hostPid?'<span class="pill off">desconectado</span>':'')+
+      (V.isHost&&p.id!==V.hostPid?`<button class="x" data-act="kick" data-id="${esc(p.id)}" data-n="${esc(p.name)}">✕</button>`:'')
+    )).join('')||'<div class="mut">Esperando jugadores…</div>')+`</div></div>`;
+  h += V.isHost ? cfgCard() : cfgSummary();
+  if(V.isHost){
+    const n=V.players.length;
+    h+=`<button class="btn red" data-act="start" ${n<3?'disabled':''}>🚀 Empezar partida</button>
+      <div class="center mut" style="font-size:14px">${n<3?'Hacen falta al menos 3 jugadores.':n<5?'Funciona, pero lo ideal es ser 5 o más.':'Todo listo. ¡Que empiece la desconfianza!'}</div>`;
+  } else h+=`<div class="waiting">⏳ Esperando a que el anfitrión empiece la partida…</div>`;
+  return h;
+}
+
+function stepper(k,label,sub,val){
+  return `<div class="cfg"><div class="k">${label}${sub?`<small>${sub}</small>`:''}</div><div class="step">
+    <button data-act="cfg" data-k="${k}" data-v="-1">−</button><span>${val}</span><button data-act="cfg" data-k="${k}" data-v="1">+</button></div></div>`;
+}
+function cfgCard(){
+  const c=V.cfg, n=V.players.length;
+  return `<div class="card"><h3>Ajustes</h3>
+    ${stepper('imps','Impostores','5–7 jug: 1 · 8–12: 2 · 13+: 3', c.imps? c.imps : 'Auto ('+V.nImps+')')}
+    ${stepper('tasks','Tareas por persona','',c.tasks)}
+    ${stepper('discuss','Tiempo de debate','',fmtS(c.discuss))}
+    ${stepper('vote','Tiempo de votación','',fmtS(c.vote))}
+    ${stepper('cooldown','Recarga del impostor','Tiempo mínimo entre muertes',fmtS(c.cooldown))}
+    ${stepper('meetings','Emergencias por persona','',c.meetings)}
+    <div class="lbl" style="margin-top:14px">Tipos de tareas</div>
+    <div class="chips">${Object.entries(CATS).map(([k,v])=>`<button class="chip${c.cats.includes(k)?' on':''}" data-act="cat" data-k="${k}">${v.label}</button>`).join('')}</div></div>`;
+}
+function cfgSummary(){
+  const c=V.cfg;
+  return `<div class="card"><h3>Ajustes de la partida</h3><div class="mut" style="line-height:1.7">
+    🔪 ${V.nImps} impostor${V.nImps>1?'es':''} · 📋 ${c.tasks} tareas<br>💬 Debate ${fmtS(c.discuss)} · 🗳️ Votación ${fmtS(c.vote)}<br>
+    ${c.cats.map(k=>CATS[k].label).join(' · ')}</div></div>`;
+}
+
+function progressCard(){
+  const pr=V.prog, pct=pr.total?Math.round(pr.done/pr.total*100):0;
+  return `<div class="card"><div class="row-between"><b>Tareas de la tripulación</b><span class="pill">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+}
+
+function renderPlaying(){
+  const me=V.me; let h=topBar();
+  h+=`<div class="card me">${av({...me,dead:!me.alive},56)}<div style="flex:1"><div class="big">${esc(me.name)}</div><div class="mut">${me.alive?'🟢 Vivo':'👻 Fantasma'}</div></div></div>`;
+  h+=progressCard();
+  if(ui.reveal){
+    h+= me.isImp
+      ? `<div class="role imp" data-hold><div class="rt">IMPOSTOR</div><div>Elimina a la tripulación sin que te pillen.<br>Tus tareas son <b>falsas</b>: finge que las haces.</div>
+         ${V.allies.length?`<div style="margin-top:10px">Tu cómplice: <b>${V.allies.map(esc).join(', ')}</b></div>`:''}</div>`
+      : `<div class="role crew" data-hold><div class="rt">TRIPULANTE</div><div>Completa tus tareas y descubre ${V.nImps>1?'a los '+V.nImps+' impostores':'al impostor'}.</div></div>`;
+  } else h+=`<div class="role" data-hold><div class="eye">👁️</div><b>Mantén pulsado para ver tu rol</b><div class="mut" style="font-size:14px;margin-top:4px">Que nadie mire tu pantalla</div></div>`;
+
+  // mismo botón para todos: si solo lo tuviera el impostor, lo delataría
+  if(me.alive) h+=`<button class="btn outline" data-act="kill-open">🤫 Acción secreta</button>`;
+  if(!me.alive) h+=`<div class="card ghost">👻 <b>Estás muerto.</b> ${me.isImp?'Ya no puedes matar.':'Sigue haciendo tus tareas para ayudar a tu equipo.'} No hables ni votes en las reuniones.</div>`;
+
+  h+=`<div class="card"><div class="row-between"><h3>Tus tareas</h3><span class="pill">${me.tasks.filter(t=>t.done).length}/${me.tasks.length}</span></div>`+
+    me.tasks.map((t,i)=>`<div class="task${t.done?' done':''}" data-act="task" data-i="${i}"><div class="chk">${t.done?'✓':''}</div><div class="c">${CATS[t.cat]?.ico||'⭐'}</div><div class="t">${esc(t.txt)}</div></div>`).join('')+`</div>`;
+
+  if(me.alive) h+=`<button class="btn red" data-act="report">💀 Reportar cadáver</button>
+    <button class="btn orange" data-act="emergency" ${me.meetingsLeft<=0?'disabled':''}>🚨 Reunión de emergencia (${me.meetingsLeft})</button>
+    <button class="btn ghost sm" data-act="dead">Me han matado</button>`;
+  if(V.isHost) h+=hostTools();
+  if(ui.kill && me.alive) h+=secretSheet(me);
+  return h;
+}
+
+function secretSheet(me){
+  const ready=V._at+me.killIn;
+  let b;
+  if(!me.isImp) b=`<div class="mut">No tienes ninguna acción secreta. Sigue con tus tareas y disimula.</div>`;
+  else if(Date.now()<ready) b=`<div class="mut">Todavía no puedes matar. Recargando… <b data-ready="${ready}">${fmt(ready-Date.now())}</b></div>`;
+  else b=`<div class="mut" style="font-size:14px;margin-bottom:6px">¿A quién has matado? Primero tócale el hombro en persona y luego márcalo aquí.</div>
+    ${V.targets.map(t=>`<button class="vote" data-act="kill" data-id="${esc(t.id)}" data-n="${esc(t.name)}">${av(t,36)}${esc(t.name)}</button>`).join('')}`;
+  return `<div id="ov" data-act="kill-close"><div class="sheet"><h3>🤫 Acción secreta</h3>${b}
+    <button class="btn ghost" data-act="kill-close">Cerrar</button></div></div>`;
+}
+
+function renderBoard(){
+  let h=topBar();
+  const pr=V.prog, pct=pr.total?Math.round(pr.done/pr.total*100):0;
+  h+=`<div class="card center"><div class="lbl">Tareas de la tripulación</div><div class="timer">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  h+=`<div class="card"><div class="row-between"><h3>Jugadores</h3><span class="pill">🔪 ${V.nImps} impostor${V.nImps>1?'es':''}</span></div><div class="grid">`+
+     V.players.map(p=>`<div class="gcell">${av(p,56)}${esc(p.name)}</div>`).join('')+`</div></div>`;
+  h+=hostTools();
+  return h;
+}
+
+function hostTools(){
+  if(!V.isHost) return '';
+  let b='';
+  if(V.phase==='playing') b+=`<button class="btn outline sm" data-act="h-meeting">📣 Convocar reunión</button>`;
+  if(V.phase==='meeting') b+=`<button class="btn outline sm" data-act="h-next">${V.meeting.stage==='discuss'?'⏭️ Pasar a la votación':'⏹️ Cerrar la votación'}</button>`;
+  b+=`<button class="btn ghost sm" data-act="h-abort">🏁 Terminar la partida</button>`;
+  return `<div class="card"><details><summary>Herramientas de anfitrión</summary>${b}</details></div>`;
+}
+
+function renderMeeting(){
+  const m=V.meeting, me=V.me; let h=topBar();
+  const title = m.kind==='body' ? '💀 ¡CADÁVER!' : m.kind==='emergency' ? '🚨 EMERGENCIA' : '📣 REUNIÓN';
+  h+=`<div class="card alarmc"><div class="siren">${title}</div><div class="mut">Convocada por ${esc(m.caller)}</div></div>`;
+  h+=`<div class="card"><h3>${m.newDead.length?'Muertos desde la última reunión':'Nadie ha muerto desde la última reunión'}</h3>
+    <div class="plist">${m.newDead.map(d=>playerRow({...d,dead:true})).join('')}</div></div>`;
+  h+=`<div class="card center"><div class="lbl">${m.stage==='discuss'?'💬 Debate':'🗳️ Votación'}</div><div class="timer" data-end="${V._at+m.remain}">${fmt(m.remain)}</div></div>`;
+  const alive=V.players.filter(p=>!p.dead);
+  if(m.stage==='discuss'){
+    h+=`<div class="card"><div class="mut center" style="margin-bottom:10px">¿Quién estaba dónde? ¿Quién ha hecho sus tareas? Hablad.</div><div class="plist">${alive.map(p=>playerRow(p)).join('')}</div></div>`;
+  } else {
+    const canVote = me && me.alive && !m.myVote;
+    if(canVote){
+      h+=`<div class="card"><h3>¿A quién expulsas?</h3>`+
+        alive.filter(p=>p.id!==me.id).map(p=>`<button class="vote" data-act="vote" data-id="${esc(p.id)}" data-n="${esc(p.name)}">${av(p,36)}${esc(p.name)}</button>`).join('')+
+        `<button class="btn ghost" data-act="vote" data-id="skip" data-n="">Saltar voto</button></div>`;
+    } else {
+      const note = !me ? '' : !me.alive ? '👻 Los fantasmas no votan.' : '✅ Voto enviado. Esperando al resto…';
+      h+=`<div class="card">${note?`<div class="center" style="margin-bottom:10px">${note}</div>`:''}<div class="plist">`+
+        alive.map(p=>playerRow(p, m.voted.includes(p.id)?'<span class="ok">✓ votó</span>':'<span class="mut">…</span>')).join('')+`</div></div>`;
+    }
+  }
+  if(V.isHost) h+=hostTools();
+  return h;
+}
+
+function renderResult(){
+  const r=V.result; let h=topBar();
+  if(r.ej){
+    h+=`<div class="card eject">${av(r.ej,96)}<div class="big">${esc(r.ej.name)} ${r.ej.isImp?'<span style="color:var(--red)">ERA</span>':'NO era'} ${V.nImps>1?'un':'el'} impostor</div>
+      <div class="mut" style="margin-top:8px">${r.impsLeft===1?'Queda 1 impostor':'Quedan '+r.impsLeft+' impostores'}</div></div>`;
+  } else {
+    const why={tie:'Ha habido empate.',skip:'La mayoría ha saltado el voto.',novotes:'Nadie ha votado.'}[r.reason]||'';
+    h+=`<div class="card eject"><div style="font-size:60px">🤷</div><div class="big">Nadie ha sido expulsado</div><div class="mut" style="margin-top:6px">${why}</div></div>`;
+  }
+  if(r.tally.length||r.skip) h+=`<div class="card"><h3>Votos</h3><div class="plist">${r.tally.map(t=>playerRow(t,`<span class="pill">${t.n}</span>`)).join('')}
+    ${r.skip?`<div class="prow"><div class="av" style="width:40px;height:40px;background:#3b4796">⏭</div><b>Saltar</b><span class="pill">${r.skip}</span></div>`:''}</div></div>`;
+  h+=`<div class="center mut">Continuando en <span data-end="${V._at+r.remain}">${fmt(r.remain)}</span></div>`;
+  return h;
+}
+
+function renderEnd(){
+  const w=V.winner; let h=topBar();
+  const title = w.side==='crew' ? 'GANA LA TRIPULACIÓN' : w.side==='imp' ? 'GANAN LOS IMPOSTORES' : 'PARTIDA TERMINADA';
+  h+=`<div class="card win ${w.side}"><div style="font-size:56px">${w.side==='crew'?'🚀':w.side==='imp'?'🔪':'🏁'}</div>
+    <div class="rt" style="color:${w.side==='imp'?'var(--red)':'var(--cyan)'}">${title}</div><div class="mut">${esc(w.reason)}</div></div>`;
+  h+=`<div class="card"><h3>Roles</h3><div class="plist">${w.roles.sort((a,b)=>b.isImp-a.isImp).map(p=>playerRow({...p,dead:!p.alive},
+    `<span class="tag ${p.isImp?'imp':'crew'}">${p.isImp?'IMPOSTOR':'TRIPULANTE'}</span>`)).join('')}</div></div>`;
+  if(V.isHost) h+=`<button class="btn red" data-act="h-restart">🔁 Otra partida</button><button class="btn ghost" data-act="leave">Cerrar sala</button>`;
+  else h+=`<div class="waiting">Esperando a que el anfitrión prepare otra partida…</div>`;
+  return h;
+}
+
+/* ============ TEMPORIZADORES EN PANTALLA ============ */
+function tick(){
+  document.querySelectorAll('[data-end]').forEach(el=>{ el.textContent=fmt(+el.dataset.end-Date.now()); });
+  let rr=false;
+  document.querySelectorAll('[data-ready]').forEach(el=>{ const ms=+el.dataset.ready-Date.now(); if(ms<=0) rr=true; else el.textContent=fmt(ms); });
+  if(rr) render();
+}
+setInterval(tick,250);
+
+/* ============ ACCIONES ============ */
+const val = id => ($('#'+id)?.value||'').trim();
+function act(a,d){
+  switch(a){
+    case 'go-create': ui.scr='create'; ui.err=''; break;
+    case 'go-join': ui.scr='join'; ui.err=''; break;
+    case 'home': if(role) leave(true); ui.scr='home'; ui.err=''; history.replaceState(null,'',location.pathname); break;
+    case 'create': { const n=val('nm'), plays=$('#plays').checked; if(plays&&!n){ toast('Pon tu nombre'); return; } if(n){ui.name=n; ls.set('ic_name',n);} unlock(); createRoom(n,plays); return; }
+    case 'join': { const c=val('cd').toUpperCase().replace(/[^A-Z0-9]/g,''), n=val('nm'); if(c.length!==4){ toast('El código tiene 4 caracteres'); return; } if(!n){ toast('Pon tu nombre'); return; } unlock(); joinRoom(c,n); return; }
+    case 'resume': unlock(); resumeHost(); return;
+    case 'leave': if(confirm(role==='host'?'¿Cerrar la sala? Se acabará la partida para todos.':'¿Salir de la partida?')) leave(); return;
+    case 'share': { const link=shareLink(V.code);
+      if(navigator.share) navigator.share({title:'Impostor en Casa',text:'¡Únete a la partida '+V.code+'!',url:link}).catch(()=>{});
+      else navigator.clipboard?.writeText(link).then(()=>toast('Enlace copiado ✅'),()=>toast(link)); return; }
+    case 'cfg': { const k=d.k, [mn,mx,st]=CFG_RANGE[k]; S.cfg[k]=Math.min(mx,Math.max(mn,S.cfg[k]+(+d.v)*st)); pushAll(); return; }
+    case 'cat': { const c=S.cfg.cats; if(c.includes(d.k)){ if(c.length===1){toast('Deja al menos un tipo');return;} c.splice(c.indexOf(d.k),1);} else c.push(d.k); pushAll(); return; }
+    case 'kick': if(confirm('¿Sacar a '+d.n+' de la sala?')) hostKick(d.id); return;
+    case 'start': hostStart(); return;
+    case 'task': send({t:'task',i:+d.i}); navigator.vibrate&&navigator.vibrate(30); return;
+    case 'kill-open': ui.kill=true; break;
+    case 'kill-close': ui.kill=false; break;
+    case 'kill': if(confirm('¿Confirmas que has matado a '+d.n+'?')){ ui.kill=false; send({t:'kill',target:d.id}); } return;
+    case 'report': if(confirm('¿Has encontrado un cadáver? Se convoca una reunión para todos.')) send({t:'meeting',kind:'body'}); return;
+    case 'emergency': if(confirm('¿Convocar una reunión de emergencia? Te quedan '+V.me.meetingsLeft+'.')) send({t:'meeting',kind:'emergency'}); return;
+    case 'dead': if(V.me.isImp){ toast('Eres impostor: a ti solo te pueden expulsar 😉'); return; }
+      if(confirm('¿Te han matado? Pasarás a ser un fantasma.')) send({t:'dead'}); return;
+    case 'vote': if(d.id==='skip' ? confirm('¿Saltar tu voto?') : confirm('¿Votar para expulsar a '+d.n+'?')) send({t:'vote',target:d.id}); return;
+    case 'h-meeting': if(confirm('¿Convocar una reunión para todos?')){ startMeeting(null,'host'); pushAll(); } return;
+    case 'h-next': if(S.phase==='meeting'){ S.meeting.ends=Date.now(); hostTick(); } return;
+    case 'h-abort': if(confirm('¿Terminar la partida ahora?')){ S.winner={side:'none',reason:'El anfitrión ha terminado la partida'}; S.phase='end'; S.meeting=null; S.result=null; pushAll(); } return;
+    case 'h-restart': S.phase='lobby'; S.meeting=null; S.result=null; S.winner=null;
+      S.players=S.players.filter(p=>p.connected||p.id===myPid);
+      S.players.forEach(p=>{p.alive=true;p.isImp=false;p.tasks=[];p.deadPublic=false;}); pushAll(); return;
+  }
+  render();
+}
+document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el) return; if(el.id==='ov' && e.target!==el) return; act(el.dataset.act, el.dataset); });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if($('#cd')) act('join',{}); else if($('#plays')) act('create',{}); } });
+// iOS suspende el audio al salir de la app: reactivarlo en el siguiente toque
+document.addEventListener('pointerup',()=>{ if(actx && actx.state!=='running') actx.resume().catch(()=>{}); });
+// mantener pulsado para ver el rol
+document.addEventListener('pointerdown',e=>{ if(e.target.closest('[data-hold]')){ ui.reveal=true; render(); navigator.vibrate&&navigator.vibrate(20); } });
+const hide=()=>{ if(ui.reveal){ ui.reveal=false; render(); } };
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,hide));
+document.addEventListener('contextmenu',e=>{ if(e.target.closest('[data-hold]')) e.preventDefault(); });
+window.addEventListener('blur',hide);
+window.addEventListener('beforeunload',e=>{ if(role==='host' && S && S.phase!=='lobby'){ e.preventDefault(); e.returnValue=''; } });
+
+render();
+</script>
+</body>
+</html>
