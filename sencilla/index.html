@@ -51,7 +51,13 @@ details{border-top:1px solid #ffffff18;padding:12px 0}summary{cursor:pointer;fon
 select{width:100%;padding:12px;margin:12px 0 8px;border-radius:14px;border:1.5px solid var(--line);background:#0b1030;color:var(--txt);font:800 16px Nunito,system-ui,sans-serif}
 .qr{background:#fff;border-radius:16px;padding:10px;max-width:240px;margin:14px auto}.qr svg{display:block;width:100%;height:auto}
 ol{margin:0;padding-left:20px;color:var(--mut)}li{margin:7px 0}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;width:max-content;max-width:90vw;text-align:center;display:none;z-index:9}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0d1330;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:488px;margin:0 auto}.bar .btn{margin:0}.bar .row{display:flex;align-items:center;gap:14px}.bar .row .btn{flex:1}
+.clock{font:400 38px/1 Bungee,system-ui,sans-serif;color:var(--cyan);min-width:112px;font-variant-numeric:tabular-nums}.clock.low{color:var(--red)}
+.btn.green{background:linear-gradient(180deg,#36e895,#18b469);color:#04210f}
+.link{display:block;margin:10px auto 0;border:0;background:none;color:var(--mut);font-size:14px;font-weight:800;text-decoration:underline;cursor:pointer;padding:6px}
+.alert{font-size:19px;font-weight:900;text-align:center;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;width:max-content;max-width:90vw;text-align:center;display:none;z-index:9}
 </style>
 </head>
 <body>
@@ -118,26 +124,51 @@ function decode(h){try{
   const n=g.n.map(x=>clean(x,16)).filter(Boolean);
   if(n.length<3||n.length>MAXP||!g.s) return null;
   const c=(g.c||[]).slice(0,MAXC).map(([z,x])=>[z|0,clean(x,130)]).filter(([z,x])=>CATS[z]&&x);
-  const o={n,s:String(g.s),t:Math.min(10,Math.max(1,g.t|0)),i:Math.min(maxImps(n.length),Math.max(1,g.i|0)),x:(g.x||[]).filter(Number.isInteger),c};
+  const o={n,s:String(g.s),m:Number.isFinite(g.m)?Math.min(900,Math.max(60,g.m)):150,t:Math.min(10,Math.max(1,g.t|0)),i:Math.min(maxImps(n.length),Math.max(1,g.i|0)),x:(g.x||[]).filter(Number.isInteger),c};
   return ALL.length-new Set(o.x).size+c.length>0?o:null;
 }catch{return null}}
 
 /* ---- estado ---- */
 let G=null,bad=false,share=false;
-const D=Object.assign({n:ls.get('draft',{}).n||[],t:5,i:1,x:[],c:[],z:CATS.length-1},ls.get('draft'+VER,{}));
+const D=Object.assign({n:ls.get('draft',{}).n||[],t:5,i:1,m:150,x:[],c:[],z:CATS.length-1},ls.get('draft'+VER,{}));
 const saveD=()=>ls.set('draft'+VER,D);
 function load(){const m=location.hash.match(/^#p=([\w-]+)/);G=m?decode(m[1]):null;bad=!!m&&!G;if(G)ls.set('last',location.hash);render()}
-const st=()=>ls.get('g_'+G.s,{me:null,r:1,d:{}});
+const st=()=>ls.get('g_'+G.s,{me:null,r:1,d:{},tm:null});
 const setSt=o=>ls.set('g_'+G.s,Object.assign(st(),o));
 const avail=()=>ALL.length-D.x.length+D.c.length;
 
+/* ---- temporizador ----
+   Cada móvil lleva el suyo: todos pulsan a la vez. Se guarda la hora de fin, así que
+   recargar o bloquear la pantalla no lo descuadra. tm={k:ronda,end:hora de fin,stop:parado} */
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const phase=t=>!t?'ready':t.stop?'stop':Date.now()<t.end?'run':'over';
+let actx=null,wl=null,shown=null;
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}}
+async function wake(on){try{if(!on){if(wl){const w=wl;wl=null;await w.release()}}else if('wakeLock'in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch{}}
+function alarm(){navigator.vibrate&&navigator.vibrate([500,150,500,150,500]);if(!actx)return;const t0=actx.currentTime;
+  for(let i=0;i<10;i++){const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.2;o.type='square';o.frequency.value=i%2?620:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)}}
+function bar(s){
+  const t=s.tm,ph=phase(t),go=`<button class="btn green" data-a="start">▶ ¡Ya! Empezar ronda ${t?t.k+1:1} (${fmt(G.m*1000)})</button>`;
+  return `<div class="bar"><div>${ph==='run'?`<div class="row"><div class="clock" id="clk" role="timer">${fmt(t.end-Date.now())}</div><button class="btn red" data-a="stop">🚨 Parar</button></div>`
+    :ph==='stop'?`<div class="alert">🚨 Parado: ¡todos a la reunión!</div>${go}${Date.now()<t.end?'<button class="link" data-a="undo">He parado sin querer: seguir</button>':''}`
+    :ph==='over'?`<div class="alert">⏰ ¡Se acabó el tiempo! Todos a la reunión</div>${go}`
+    :`<div class="center mut small" style="margin-bottom:8px">Mirad vuestras tareas, decid «¡ya!» y pulsad todos a la vez.</div>${go}`}</div></div>`;
+}
+setInterval(()=>{
+  const t=G&&st().me!==null?st().tm:null,ph=phase(t);
+  if(ph==='run'){const c=$('#clk'),left=t.end-Date.now();if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=15000)}}
+  if(shown==='run'&&ph==='over'){if(Date.now()-t.end<5000)alarm();render()}
+  wake(ph==='run');shown=ph;
+},250);
+
 /* ---- pantallas ---- */
 const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:10px">
-<li>Mira tu papel sin que nadie vea tu pantalla.</li>
+<li>Mira tu papel sin que nadie vea tu pantalla. Cuando estéis todos listos, decid «¡ya!» y pulsad a la vez para empezar la ronda.</li>
 <li><b>Tripulación:</b> haz tus tareas por la casa, en el orden que quieras, y márcalas.</li>
 <li><b>Impostor:</b> finge que haces las tuyas y elimina a la gente tocándole el hombro sin que te vean.</li>
 <li>Si te eliminan, quédate en el sitio sin hablar hasta que te encuentren. Si te pillan fuera, no te congeles: espera dentro, junto a la puerta.</li>
-<li>Quien encuentre a un eliminado grita «¡Reunión!». Os juntáis, habláis y votáis a mano alzada a quién expulsar. El expulsado dice si era impostor.</li>
+<li>Quien encuentre a un eliminado o sospeche de alguien grita «¡Reunión!». Todos pulsan «Parar», os juntáis, habláis y votáis a mano alzada a quién expulsar. El expulsado dice si era impostor.</li>
+<li>Si se acaba el tiempo, también hay reunión. Después empezáis otra ronda con el reloj a cero y seguís con las tareas que os falten.</li>
 <li><b>Gana la tripulación</b> si expulsa a todos los impostores o si todos los tripulantes que siguen vivos terminan sus tareas.</li>
 <li><b>Ganan los impostores</b> si quedan tantos como tripulantes. Si sois 3, el impostor tiene que eliminar a los dos.</li></ol></details>`;
 function setup(){
@@ -148,7 +179,7 @@ function setup(){
   ${last&&!bad?`<button class="btn ghost" data-a="last">Volver a la última partida</button>`:''}
   <div class="card"><h3>1. ¿Quién juega? (${D.n.length})</h3><form class="add" data-f="name"><input type="text" id="nm" maxlength="16" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir jugador">+</button></form>
   <div class="names">${D.n.map((n,i)=>`<div class="name">${esc(n)}<button class="del" data-a="deln" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')}</div></div>
-  <div class="card"><h3>2. Reparto</h3>${step('t','Tareas por persona',D.t)}${step('i','Impostores',D.i)}</div>
+  <div class="card"><h3>2. Reparto</h3>${step('t','Tareas por persona',D.t)}${step('i','Impostores',D.i)}${step('m','Tiempo de cada ronda',fmt(D.m*1000))}</div>
   <div class="card"><h3>3. Tareas (${avail()} en juego)</h3><p class="mut small">A cada uno le tocan en sitios distintos. Quita las que no quieras y añade las tuyas.</p>
   <details data-d="own"><summary>⭐ Las mías (${D.c.length})</summary><select id="tz" aria-label="Sitio de la tarea">${CATS.map(([ico,l],z)=>`<option value="${z}" ${z===D.z?'selected':''}>${ico} ${l}</option>`).join('')}</select><form class="add" data-f="task"><input type="text" id="tk" maxlength="130" placeholder="Ej. Baila con la fregona" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir tarea">+</button></form>
   ${D.c.map(([z,t],i)=>`<div class="pick"><span>${CATS[z][0]} ${esc(t)}</span><button class="del" data-a="delt" data-i="${i}" aria-label="Quitar tarea">✕</button></div>`).join('')}</details>
@@ -176,7 +207,7 @@ function play(s){
   <div class="card"><b>¿Habéis acabado?</b><p class="mut small">Pulsad todos el botón, una vez cada uno. Se sortean de nuevo el impostor y las tareas. Comprobad que a todos os sale el mismo número de partida.</p>
   <button class="btn" data-a="next">Pasar a la partida ${s.r+1}</button>${s.r>1?`<button class="btn ghost" data-a="prev">Volver a la partida ${s.r-1}</button>`:''}</div>
   <div class="card">${RULES}</div>${share?shareCard():'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}
-  <button class="btn ghost" data-a="notme">No soy ${esc(G.n[s.me])}</button><button class="btn ghost" data-a="new">Crear otra partida con otros jugadores</button>`;
+  <button class="btn ghost" data-a="notme">No soy ${esc(G.n[s.me])}</button><button class="btn ghost" data-a="new">Crear otra partida con otros jugadores</button><div style="height:150px"></div>${bar(s)}`;
 }
 function render(){
   const open=[...document.querySelectorAll('details[data-d][open]')].map(e=>e.dataset.d);
@@ -189,7 +220,7 @@ const go=h=>{location.hash=h;scrollTo(0,0)};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;
   switch(b.dataset.a){
-    case'inc':case'dec':{const k=b.dataset.k,mx=k==='t'?10:maxImps(D.n.length||3);D[k]=Math.min(mx,Math.max(1,D[k]+(b.dataset.a==='inc'?1:-1)));saveD();break}
+    case'inc':case'dec':{const k=b.dataset.k,[mn,mx,by]=k==='m'?[60,900,30]:k==='t'?[1,10,1]:[1,maxImps(D.n.length||3),1];D[k]=Math.min(mx,Math.max(mn,D[k]+(b.dataset.a==='inc'?by:-by)));saveD();break}
     case'deln':D.n.splice(i,1);D.i=Math.min(D.i,maxImps(D.n.length));saveD();break;
     case'delt':D.c.splice(i,1);saveD();break;
     case'cat':{const f=+b.dataset.from,n=+b.dataset.n;D.x=D.x.filter(x=>x<f||x>=f+n);if(+b.dataset.on)for(let j=0;j<n;j++)D.x.push(f+j);saveD();break}
@@ -197,7 +228,7 @@ document.addEventListener('click',e=>{
       if(avail()<D.t)return toast('Deja al menos '+D.t+' tareas en juego');
       if(avail()<D.t*D.n.length&&!confirm('Hay '+avail()+' tareas para repartir '+D.t*D.n.length+': algunas saldrán a más de una persona. ¿Seguir?'))return;
       const s=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36).padStart(2,'0')).join('');
-      share=true;go('#p='+encode({v:VER,n:D.n,t:D.t,i:D.i,s,x:D.x,c:D.c}));return}
+      share=true;go('#p='+encode({v:VER,n:D.n,t:D.t,i:D.i,m:D.m,s,x:D.x,c:D.c}));return}
     case'last':go(ls.get('last',''));return;
     case'new':if(confirm('¿Preparar otra partida? Esta seguirá funcionando con su enlace.')){share=false;go('')}return;
     case'share':if(navigator.share)navigator.share({title:'Impostor en Casa',text:'Entra y elige tu nombre:',url:location.href}).catch(()=>{});
@@ -205,8 +236,11 @@ document.addEventListener('click',e=>{
     case'showshare':share=true;break;
     case'me':if(!confirm('¿Eres '+G.n[i]+'?'))return;setSt({me:i});share=false;scrollTo(0,0);break;
     case'notme':if(!confirm('¿Elegir otro nombre? No mires el papel de otra persona.'))return;setSt({me:null});scrollTo(0,0);break;
+    case'start':{unlock();const t=st().tm;setSt({tm:{k:t?t.k+1:1,end:Date.now()+G.m*1000}});shown='run';navigator.vibrate&&navigator.vibrate(100);break}
+    case'stop':setSt({tm:{...st().tm,stop:true}});break;
+    case'undo':unlock();setSt({tm:{...st().tm,stop:false}});break;
     case'task':{const s=st(),d=s.d[s.r]||[];s.d[s.r]=d.includes(i)?d.filter(x=>x!==i):[...d,i];setSt({d:s.d});navigator.vibrate&&navigator.vibrate(30);break}
-    case'next':case'prev':{const r=st().r+(b.dataset.a==='next'?1:-1);if(!confirm('¿Pasar a la partida '+r+'?'))return;setSt({r});scrollTo(0,0);break}
+    case'next':case'prev':{const r=st().r+(b.dataset.a==='next'?1:-1);if(!confirm('¿Pasar a la partida '+r+'?'))return;setSt({r,tm:null});scrollTo(0,0);break}
   }
   render();
 });
