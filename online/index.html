@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e22">
+<title>Impostor en Casa · Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#0a0e22;--card:#131a3b;--card2:#1a2252;--line:#2a3472;--txt:#eef2ff;--mut:#9aa4d4;--red:#ff3b5c;--cyan:#33e3ff;--green:#2fe08a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:700 16px/1.4 Nunito,system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,#3a1f8a55,transparent 70%),radial-gradient(800px 500px at -15% 105%,#0d5a7a55,transparent 70%),var(--bg)}
+#app{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation;font-family:inherit}
+h3{margin:0 0 10px;font-size:18px;font-weight:900}
+.mut{color:var(--mut)}.small{font-size:14px}.center{text-align:center}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(180deg,#5566ff,#3442d6);margin:12px 0;cursor:pointer}
+.btn.red{background:linear-gradient(180deg,#ff5874,#d81f43)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--mut)}
+.btn:disabled{opacity:.4}
+.logo{font:400 40px/.95 Bungee,system-ui,sans-serif;text-align:center;margin:22px 0 6px;text-shadow:0 4px 0 #b3123a}
+.logo span{display:block;font-size:24px;color:var(--cyan);text-shadow:none;margin-top:6px}
+input[type=text]{flex:1;min-width:0;width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#0b1030;color:var(--txt);font:800 17px Nunito,system-ui,sans-serif;outline:none}
+input[type=text]:focus{border-color:var(--cyan)}
+.add{display:flex;gap:8px}.add button{flex:none;width:52px;border:0;border-radius:14px;background:#3442d6;color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.name{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:99px;background:#0c1234;border:1px solid var(--line)}
+.del{border:0;background:#2a3472;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;flex:none}
+.cfg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.step{display:flex;align-items:center;gap:8px}.step b{min-width:32px;text-align:center}
+.step button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:#fff;font-size:20px;cursor:pointer}
+details{border-top:1px solid #ffffff18;padding:12px 0}summary{cursor:pointer;font-weight:900}
+.pick{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}
+.pick input{width:22px;height:22px;flex:none;accent-color:var(--green)}.pick span{flex:1}
+.who{display:block;width:100%;text-align:left;padding:16px;margin:8px 0;border-radius:14px;background:#0c1234;border:1.5px solid var(--line);color:var(--txt);font-size:18px;font-weight:900;cursor:pointer;overflow-wrap:anywhere}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.big{font-size:24px;font-weight:900;overflow-wrap:anywhere}
+.pill{padding:5px 12px;border-radius:99px;background:#0b1030;border:1px solid var(--line);font-size:14px;color:var(--cyan);font-weight:900;white-space:nowrap}
+.role{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;text-align:center;border-radius:22px;margin:14px 0;border:2px dashed #3b4796;background:#0c1234;min-height:170px;display:grid;place-items:center;padding:18px;cursor:pointer}
+.role .in{display:none}.role.show .out{display:none}.role.show .in{display:block}
+.role.show.imp{border:2px solid var(--red);background:radial-gradient(circle at 50% 0,#5a0a20,#1a0610)}
+.role.show.crew{border:2px solid var(--cyan);background:radial-gradient(circle at 50% 0,#0b4660,#08142a)}
+.rt{font:400 32px Bungee,system-ui,sans-serif;margin-bottom:6px}.imp .rt{color:var(--red)}.crew .rt{color:var(--cyan)}
+.task{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:14px;background:#0c1234;color:var(--txt);border:0;font-size:17px;font-weight:800;margin:8px 0;cursor:pointer}
+.chk{width:30px;height:30px;border-radius:10px;border:2px solid #3b4796;flex:none;display:grid;place-items:center;color:#04210f}
+.task.done{opacity:.55}.task.done .t{text-decoration:line-through}.task.done .chk{background:var(--green);border-color:var(--green)}
+.t{flex:1;overflow-wrap:anywhere}.t small{display:block;color:var(--cyan);font-size:12px;letter-spacing:.5px}
+select{width:100%;padding:12px;margin:12px 0 8px;border-radius:14px;border:1.5px solid var(--line);background:#0b1030;color:var(--txt);font:800 16px Nunito,system-ui,sans-serif}
+.qr{background:#fff;border-radius:16px;padding:10px;max-width:240px;margin:14px auto}.qr svg{display:block;width:100%;height:auto}
+ol{margin:0;padding-left:20px;color:var(--mut)}li{margin:7px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0d1330;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar>div{max-width:488px;margin:0 auto}.bar .btn{margin:0}.bar .row{display:flex;align-items:center;gap:14px}.bar .row .btn{flex:1}
+.clock{font:400 38px/1 Bungee,system-ui,sans-serif;color:var(--cyan);min-width:112px;font-variant-numeric:tabular-nums}.clock.low{color:var(--red)}
+.btn.green{background:linear-gradient(180deg,#36e895,#18b469);color:#04210f}
+.two{display:flex;gap:8px;margin-top:8px}.two .btn{padding:11px;font-size:15px}
+.off{background:#3a0f1d;color:#ffb3c2;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center;font-size:14px}
+.who.taken{opacity:.5}
+.link{display:block;margin:10px auto 0;border:0;background:none;color:var(--mut);font-size:14px;font-weight:800;text-decoration:underline;cursor:pointer;padding:6px}
+.alert{font-size:19px;font-weight:900;text-align:center;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;width:max-content;max-width:90vw;text-align:center;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+/* Versión online. El enlace lleva los nombres, las tareas y una semilla, y cada móvil hace
+   el mismo sorteo. Lo que pasa en la partida (inicio, reuniones, muertes, tareas acabadas)
+   se comparte por Firebase Realtime Database. Ahí no se guardan nombres, solo posiciones.
+   Si cambias la lista de tareas, sube VER para que los enlaces antiguos avisen. */
+const DB='https://impostor-en-casa-default-rtdb.europe-west1.firebasedatabase.app';
+const VER=3;
+const CATS=[
+["🍳", "Cocina y despensa", ["Coge la sartén más grande que haya y da un concierto de tambor de 1 minuto, con 3 canciones distintas", "Abre y cierra la nevera 10 veces. Cada vez, dile muy serio a un alimento distinto: «Esto no puede seguir así»", "Métete en la despensa y sal como si volvieras de una guerra. Repítelo 5 veces, cada vez más herido", "Pídele matrimonio de rodillas a 6 utensilios de cocina distintos. Al último, dile que sí", "Friega 5 cosas del fregadero cantando villancicos sin parar", "Grita «¡A cenar!» 5 veces, esperando 15 segundos entre cada una. Si viene alguien, niega haber sido tú", "Elige 4 botes de la despensa, preséntalos de uno en uno a alguien como tus primos y devuélvelos a su sitio", "Ponte una olla limpia de sombrero y llévala 2 minutos por la cocina preguntando a todos si te favorece", "Vende 5 objetos de la cocina, uno detrás de otro, como si fueran anuncios de la tele", "Discute con el microondas durante 1 minuto, dejándole turnos para contestar, hasta que te dé la razón", "Usa la paellera de escudo y defiende la cocina de un ejército invisible durante 1 minuto", "Celebra el funeral del último yogur: discurso de 1 minuto, 20 segundos de silencio y aplauso final"]],
+["🛋️", "Salón", ["Cruza el salón entero a cámara lenta 4 veces, como si celebraras un gol en una final", "Da 10 vueltas al salón galopando en un caballo invisible. Para 2 veces a darle de beber", "Coloca los cojines del sofá en perfecto orden, despídete de cada uno, descolócalos y vuelve a empezar 3 veces", "Da el tiempo delante de una ventana durante 1 minuto, ciudad por ciudad: hoy llueven croquetas", "Siéntate al lado de alguien, suspira muy fuerte y vete sin dar explicaciones. Hazlo 5 veces, en sitios distintos", "Toca una guitarra invisible con mucha pasión durante 1 minuto y medio, con solo final de rodillas", "Da un discurso de 1 minuto como si te hubieran dado un Óscar. Agradece algo a 10 personas u objetos", "Haz de estatua en el salón durante 2 minutos. Cambia de postura cada 20 segundos", "Repta como un caracol de una punta a otra de la alfombra o del sofá, 4 veces", "Señala el techo, di «ya están aquí» y vete con calma. Repítelo en 5 puntos distintos del salón", "Haz una llamada falsa muy dramática de 1 minuto y medio dando vueltas por el salón", "Baila 1 minuto como un robot al que se le acaba la batería. Recárgate en un enchufe 3 veces"]],
+["🚪", "Pasillo de abajo", ["Desfila por el pasillo de abajo 8 veces como en una pasarela, con una pose final distinta cada vez", "Cruza el pasillo de abajo 6 veces esquivando láseres invisibles, cada vez más bajos", "Grita 6 veces el nombre de la persona más alta de la casa. Añade cada vez un peligro distinto: «¡Baja, que se te congela la cabeza!»", "Grita 6 veces el nombre de la persona más bajita, cada vez con un piropo distinto: «¡Eres enorme por dentro!»", "Recorre el pasillo de abajo 8 veces andando hacia atrás y pitando como un camión", "Haz 40 zancadas por el pasillo de abajo gritando el número de cada una", "Cruza el pasillo de abajo 8 veces como un pingüino que llega tarde al trabajo", "Llama 5 veces a una puerta y contesta tú con otra voz: cada vez vive alguien distinto y no te deja entrar", "Haz guardia 2 minutos en el pasillo de abajo y pide la documentación a quien pase", "Investiga quién ha sido: recorre el pasillo de abajo 6 veces gritando «¿Quién ha sido?», cada vez más indignado", "Echa 6 carreras contra ti mismo por el pasillo de abajo. Piérdelas todas y enfádate cada vez más"]],
+["🕯️", "Pasillo de arriba", ["Grita 6 veces desde el pasillo de arriba el nombre de la persona más guapa de la casa, con una pega distinta: «¡No es para tanto!»", "Grita el nombre de la persona a la que menos conozcas y 6 cosas que seguro que se le dan de miedo, como pelar gambas", "Recorre el pasillo de arriba 6 veces como un fantasma que ha olvidado a quién tenía que asustar", "Haz de guía de museo en el pasillo de arriba durante 2 minutos y explica las cabezas de animales con datos inventados", "Elige una cabeza de animal, ponle nombre y apellidos y cuéntale tu día entero durante 1 minuto y medio", "Imita la cara de una cabeza de animal en 8 selfies, cada uno con un humor distinto", "Cruza el pasillo de arriba 6 veces de puntillas, como si robaras un banco. En cada viaje, llévate un botín invisible", "Grita «¡Aquí arriba hace un frío que pela!» y haz 10 sentadillas. Repítelo 3 veces", "Haz 40 saltos de tijera en el pasillo de arriba contando en un idioma inventado", "Aúlla como un lobo desde el pasillo de arriba 8 veces, esperando 10 segundos a que alguien conteste", "Pide perdón a una cabeza de animal por 10 cosas distintas, en nombre de la humanidad"]],
+["🪜", "Escalera", ["Sube y baja la escalera 15 veces, sin correr. Puedes quejarte todo lo que quieras", "Sube la escalera 4 veces como si fuera el Everest y planta una bandera invisible cada vez que llegues", "Baja la escalera 5 veces como una estrella que llega a su fiesta. Saluda y firma autógrafos invisibles", "Saluda una por una a las cabezas de animales de la escalera, pregúntales por su familia y haz la ronda 3 veces", "Convence a una cabeza de animal de que vote contra alguien: dale 8 argumentos distintos", "Siéntate en un escalón y canta canciones tristes durante 2 minutos, pase quien pase", "Sube y baja la escalera 3 veces diciendo un mote cariñoso distinto en cada escalón", "Haz una entrevista de 10 preguntas a una cabeza de animal y contesta tú con su voz", "Sube y baja la escalera 6 veces, cada una con un personaje: rey, abuela, espía, bebé, robot y vampiro", "Quédate 2 minutos a mitad de la escalera y cobra peaje a quien pase: una palmada o un cumplido", "Cuenta los escalones en voz alta, equivócate al final y vuelve a empezar 6 veces"]],
+["🚽", "Baño de abajo", ["Date una charla motivadora a gritos en el espejo del baño de abajo durante 1 minuto y medio", "Da un concierto en el baño de abajo: 4 estribillos distintos como si estuvieras en un estadio", "Discute con el espejo del baño de abajo: sal ofendido y vuelve a entrar 5 veces, cada vez con un reproche nuevo", "Ensaya delante del espejo 15 caras de culpable y aguanta cada una 5 segundos", "Sal del baño de abajo y di: «Yo no entraría ahí». Vuelve a entrar y repítelo 5 veces, con peor cara cada vez", "Entrevista a tu reflejo en el baño de abajo con un micrófono invisible: 10 preguntas con sus respuestas", "Inaugura el baño de abajo: corta una cinta invisible y haz una visita guiada de 1 minuto y medio", "Echa 8 pulsos con tu reflejo. Piérdelos todos y pide siempre la revancha", "Prepárate como un cirujano y opera una toalla durante 1 minuto y medio, pidiendo el material a gritos", "Haz 5 anuncios de champú seguidos en el baño de abajo, con melena aunque no tengas"]],
+["🛁", "Baño de arriba", ["Di tu nombre 20 veces mirando al espejo del baño de arriba, cada vez con más voz de película de miedo", "Grita desde el baño de arriba «¡No hay papel!» 6 veces, esperando 15 segundos entre una y otra", "Haz durante 1 minuto y medio como si tu reflejo se moviera más lento que tú", "Dedica 3 canciones de amor a la ducha del baño de arriba y explícale por qué la quieres", "Practica 15 veces delante del espejo la frase «yo no he matado a nadie», cada una con una cara distinta", "Rema 1 minuto y medio en una barca invisible dentro del baño de arriba. Hay tormenta", "Da una rueda de prensa en el baño de arriba: 10 preguntas incómodas y tú lo niegas todo", "Haz 30 sentadillas en el baño de arriba llamando a cada una por un nombre de persona distinto", "Susurra 10 secretos falsos al lavabo del baño de arriba y pídele que no los cuente", "Peina a 4 clientes que no existen, dales conversación y cóbrales 40 euros"]],
+["🌙", "Cuarto del fondo", ["Apaga y enciende la luz del cuarto del fondo 8 veces, con una risa de villano distinta cada vez", "Llama a la puerta del cuarto del fondo y negocia la entrada durante 1 minuto y medio con quien no hay dentro", "Escóndete 2 minutos en el cuarto del fondo y da un susto al primero que pase. Si no pasa nadie, asusta a una silla", "Estira la cama del cuarto del fondo, dale las buenas noches, deshazla un poco y repítelo 4 veces", "Investiga el cuarto del fondo como un detective: interroga a 6 muebles y acusa a uno del crimen", "Grita desde el cuarto del fondo «¡Estoy bien, no vengáis!» 6 veces, cada vez con menos convicción", "Baila 1 minuto y medio en el cuarto del fondo como si nadie te viera. Cambia de estilo cada 15 segundos", "Graba un vídeo de 1 minuto en el cuarto del fondo como si fueras un explorador perdido hace 40 días", "Lleva algo en la cabeza hasta el cuarto del fondo y vuelve. Haz 4 viajes, y si se cae, empieza ese viaje de nuevo", "Haz 3 tandas de 5 flexiones en el cuarto del fondo (valen de rodillas), con himno y medalla después de cada una"]],
+["🛏️", "Los cuartos", ["Recorre los cuartos 4 veces y despídete en cada uno como si no fueras a volver", "Entra 5 veces en cada uno de los cuartos y di: «Aquí tampoco está», cada vez más preocupado", "Busca unas llaves invisibles por los cuartos durante 2 minutos, hasta encontrarlas en tu mano", "Haz de agente inmobiliario durante 2 minutos y vende los cuartos a un cliente exigente que no existe", "Pregunta si hay alguien debajo de cada cama de los cuartos. Haz la ronda 3 veces, por si se ha movido", "Pasa por los cuartos como un inspector de hotel y pon 5 pegas en voz alta a cada uno", "Envuélvete en una manta y pasea 2 minutos por los cuartos como un emperador, dictando leyes", "Haz una cama, la que sea, narrándola como una final de fútbol. Deshazla y juega la prórroga", "Ponte un calcetín en la mano y enséñale los cuartos durante 2 minutos como si fuera un turista", "Huye de un oso corriendo sin moverte del sitio en uno de los cuartos: 4 veces 20 segundos, con descansos", "Túmbate en el suelo de un cuarto y narra tus memorias durante 1 minuto y medio"]],
+["🌌", "Exterior (de noche)", ["Asómate fuera y aúlla a la luna 5 veces. Entre aullido y aullido, entra en casa como si nada", "Ve a la zona de los coches y vuelve 3 veces, cada una con más cara de haber visto algo. No des explicaciones", "Escóndete cerca de la entrada y da un susto al primero que salga. Aguanta como mucho 1 minuto", "Cena en la barbacoa durante 1 minuto con un camarero invisible: pide 3 platos y quéjate del frío en cada uno", "Recorre la explanada con la linterna del móvil durante 1 minuto preguntando: «¿Hay alguien ahí?»", "Haz 5 fotos a la oscuridad y enséñaselas a 2 personas diciendo: «¿Tú también lo ves?»", "Da 4 vueltas a los coches como un guardia de seguridad con linterna, informando por un walkie invisible", "Ponte la linterna del móvil bajo la barbilla y asusta desde fuera por 3 ventanas distintas", "Baila 1 minuto junto a la barbacoa para no congelarte"]],
+["🏃", "Por toda la casa", ["Toca una pared de la cocina, una de la planta de arriba y una del salón, en ese orden y sin hablar. Haz 4 rondas", "Lleva 3 objetos del salón, de uno en uno, a un espejo de arriba. Enséñaselos y devuelve cada uno a su sitio", "Busca algo rojo, azul, verde, amarillo y negro en 5 habitaciones distintas. Hazle una foto a cada cosa", "Sigue a alguien durante 2 minutos como un espía muy malo", "Busca a las 3 personas más altas y mide con tus manos cuánto mide cada una", "Busca a las 3 personas que menos conozcas y averigua el segundo apellido y la comida favorita de cada una", "Choca los cinco con 5 personas en 5 sitios distintos (si sois menos, repite persona)", "Mírate en todos los espejos de la casa, haz 5 poses en cada uno y decide cuál te favorece más", "Recorre las dos plantas durante 2 minutos hablando como un narrador de documental de animales", "Dile a 4 personas muy serio: «Lo sé todo», y cambia de planta después de cada una (si sois menos, repite)", "Recoge 10 objetos que estén fuera de su sitio y llévalos de uno en uno a donde van", "Consigue que 3 personas digan la palabra «plátano» sin pedírselo (si sois menos, que alguien repita)"]]];
+const ALL=CATS.flatMap(([ico,sitio,l],z)=>l.map(txt=>({z,ico,sitio,txt})));
+const MAXP=20,MAXC=60;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem('ico_'+k));return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem('ico_'+k,JSON.stringify(v))}catch{}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+const clean=(s,n)=>String(s).replace(/\s+/g,' ').trim().slice(0,n);
+
+/* ---- sorteo ---- */
+function rng(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const maxImps=n=>Math.max(1,Math.floor((n-1)/2));
+/* Cada jugador recibe sus tareas en sitios distintos, y se eligen primero los sitios
+   menos usados para que la gente no coincida. Cada sitio tiene su baraja, que sigue
+   de una partida a otra para no repetir tareas mientras queden. */
+function deal(g,round){
+  const off=new Set(g.x),pool=[...ALL.filter((_,i)=>!off.has(i)),...g.c.map(([z,txt])=>({z,ico:CATS[z][0],sitio:CATS[z][1],txt}))];
+  const decks=CATS.map((_,z)=>shuffle(pool.filter(t=>t.z===z),rng(g.s+'|sitio|'+z))),used=decks.map(()=>0);
+  const zs=decks.map((_,z)=>z).filter(z=>decks[z].length),ids=g.n.map((_,i)=>i),per=Math.min(g.t,pool.length);
+  let tasks;
+  for(let r=1;r<=round;r++){
+    tasks=[];const rd=rng(g.s+'|reparto|'+r),here=decks.map(()=>0);
+    for(const p of shuffle(ids,rd)){
+      const mine=[],seen=new Set();
+      while(mine.length<per){
+        const has=z=>mine.filter(t=>t.z===z).length;
+        const free=shuffle(zs.filter(z=>has(z)<decks[z].length),rd).sort((a,b)=>has(a)-has(b)||used[a]/decks[a].length-used[b]/decks[b].length||here[a]-here[b]);
+        const z=free[0];let t;do t=decks[z][used[z]++%decks[z].length];while(seen.has(t));
+        seen.add(t);here[z]++;mine.push(t);
+      }
+      tasks[p]=shuffle(mine,rd);
+    }
+  }
+  return{imps:shuffle(ids,rng(g.s+'|imp|'+round)).slice(0,g.i),tasks};
+}
+/* ---- enlace ---- */
+function encode(g){const b=new TextEncoder().encode(JSON.stringify(g));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(h){try{
+  const g=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  if(g.v!==VER)return null;
+  const n=g.n.map(x=>clean(x,16)).filter(Boolean);
+  if(n.length<3||n.length>MAXP||!/^[a-z0-9]{16,40}$/.test(g.s)) return null;
+  const c=(g.c||[]).slice(0,MAXC).map(([z,x])=>[z|0,clean(x,130)]).filter(([z,x])=>CATS[z]&&x);
+  const o={n,s:String(g.s),m:Number.isFinite(g.m)?Math.min(900,Math.max(60,g.m)):150,t:Math.min(10,Math.max(1,g.t|0)),i:Math.min(maxImps(n.length),Math.max(1,g.i|0)),x:(g.x||[]).filter(Number.isInteger),c};
+  return ALL.length-new Set(o.x).size+c.length>0?o:null;
+}catch{return null}}
+
+/* ---- estado ---- */
+let G=null,bad=false,share=false;
+const old=()=>{try{return JSON.parse(localStorage.getItem('ics_draft2'))||{}}catch{return{}}};   // aprovecha los nombres de la versión sencilla
+const D=Object.assign({n:[],t:5,i:1,m:150,x:[],c:[],z:CATS.length-1},ls.get('draft',old()));
+const saveD=()=>ls.set('draft',D);
+function load(){const m=location.hash.match(/^#p=([\w-]+)/);G=m?decode(m[1]):null;bad=!!m&&!G;if(G)ls.set('last',location.hash);connect();render()}
+const st=()=>ls.get('g_'+G.s,{me:null,d:{}});
+const setSt=o=>ls.set('g_'+G.s,Object.assign(st(),o));
+const avail=()=>ALL.length-D.x.length+D.c.length;
+
+/* ---- sincronización ----
+   S es la copia local de la sala: e=estado {p:partida,ph:lobby|run|meet,k:ronda,t0:inicio,why,by},
+   dev=móvil de cada jugador, x=eliminados y f=tareas acabadas de cada partida.
+   La victoria no se guarda: cada móvil la calcula igual con esos datos. */
+let S={},es=null,live=false,lastMsg=0,offset=0,queue=[],busy=false,changed=0;
+const DEV=ls.get('dev',null)||(()=>{const d=Math.random().toString(36).slice(2,12);ls.set('dev',d);return d})();
+const url=p=>DB+'/salas/'+G.s+p+'.json';
+function apply(path,data){
+  const ks=path.split('/').filter(Boolean);if(!ks.length){S=data||{};return}
+  let o=S;for(const k of ks.slice(0,-1))o=o[k]=(o[k]&&typeof o[k]==='object')?o[k]:{};
+  const k=ks[ks.length-1];if(data===null)delete o[k];else o[k]=data;
+}
+/* no redibuja a mitad de un toque, para que no se pierda */
+let downAt=0;document.addEventListener('pointerdown',()=>downAt=Date.now());['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>setTimeout(()=>downAt=0,30)));
+function soft(){if(downAt&&Date.now()-downAt<400){clearTimeout(soft.t);soft.t=setTimeout(render,420)}else render()}
+function connect(){
+  if(es){es.close();es=null}
+  if(!G){S={};live=false;return}
+  if(connect.s!==G.s){connect.s=G.s;S={};queue=[];live=false}
+  lastMsg=Date.now();const src=es=new EventSource(url(''));
+  const on=patch=>e=>{if(src!==es)return;lastMsg=Date.now();const m=JSON.parse(e.data),before=E();
+    if(patch)for(const[k,v]of Object.entries(m.data||{}))apply(m.path+'/'+k,v);else apply(m.path,m.data);
+    if(!live){live=true;sync();report()}
+    if(m.path.startsWith('/t'))return;react(before);soft()};
+  src.addEventListener('put',on(false));src.addEventListener('patch',on(true));
+  src.addEventListener('keep-alive',()=>{if(src===es)lastMsg=Date.now()});
+  src.onerror=()=>{if(src===es&&live){live=false;render()}};
+}
+/* diferencia entre el reloj de este móvil y el del servidor */
+async function sync(){try{const s=G.s,a=Date.now(),t=await(await fetch(url('/t/'+DEV),{method:'PUT',body:'{".sv":"timestamp"}'})).json(),b=Date.now();if(G&&G.s===s&&typeof t==='number'&&b-a<4000){offset=t-(a+b)/2;render()}}catch{}}
+/* envía un cambio; si no hay cobertura reintenta, y los avisos urgentes caducan a los 10 s */
+function send(patch,urgent){queue.push({patch,urgent,at:Date.now(),s:G.s});flush()}
+async function flush(){
+  if(busy||!queue.length||!G)return;busy=true;const q=queue[0];
+  if(q.urgent&&Date.now()-q.at>10000){queue.shift();toast('Sin conexión: no se ha enviado. ¡Grítalo!');busy=false;return flush()}
+  let ok=false;const c=new AbortController(),to=setTimeout(()=>c.abort(),6000);
+  try{ok=(await fetch(DB+'/salas/'+q.s+'.json',{method:'PATCH',body:JSON.stringify(q.patch),signal:c.signal})).ok}catch{}
+  clearTimeout(to);busy=false;if(ok){if(queue[0]===q)queue.shift();queue.length?flush():setTimeout(report,600)}
+}
+setInterval(()=>{if(!G)return;flush();if(Date.now()-lastMsg>45000||(!live&&Date.now()-lastMsg>4000)||(es&&es.readyState===2))connect()},2000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G)connect()});
+addEventListener('online',()=>G&&connect());
+
+/* ---- estado de la partida ---- */
+const E=()=>Object.assign({p:1,ph:'lobby',k:0,t0:0},S.e);
+const now=()=>Date.now()+offset;
+const of=(k,p)=>(S[k]&&S[k]['p'+p])||{};
+const isDead=(p,i)=>of('x',p)['j'+i];
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const left=e=>Math.min(G.m*1000,e.t0+G.m*1000-now());
+function winner(e){
+  if(e.ph==='lobby')return null;
+  const{imps}=deal(G,e.p),alive=G.n.map((_,i)=>i).filter(i=>!isDead(e.p,i)),im=alive.filter(i=>imps.includes(i)).length,crew=alive.filter(i=>!imps.includes(i));
+  if(!im)return{side:'crew',why:'Todos los impostores han sido expulsados.'};
+  if(G.n.length<=3?!crew.length:im>=crew.length)return{side:'imp',why:crew.length?'Quedan tantos impostores como tripulantes.':'No queda nadie de la tripulación.'};
+  if(crew.every(i=>of('f',e.p)['j'+i]))return{side:'crew',why:'¡La tripulación ha terminado todas sus tareas!'};
+  return null;
+}
+const phase=e=>winner(e)?'win':e.ph==='run'&&left(e)<=0?'over':e.ph;
+/* avisa a la base de datos de si este jugador ha acabado sus tareas */
+function report(){
+  if(!live||!G||queue.length)return;const s=st(),e=E();if(s.me===null)return;
+  const done=(s.d[e.p]||[]).length>=deal(G,e.p).tasks[s.me].length,was=!!of('f',e.p)['j'+s.me];
+  if(done!==was)send({['f/p'+e.p+'/j'+s.me]:done||null});
+  if(!(S.dev||{})['j'+s.me])send({['dev/j'+s.me]:DEV});
+}
+let shown=null;
+function react(b){
+  const e=E(),ph=phase(e);if(!G||st().me===null){shown=ph;return}
+  if(b.p!==e.p){report();scrollTo(0,0)}
+  if(ph!==shown){changed=Date.now();
+    if(shown!==null){if(ph==='meet'||ph==='win'||(ph==='over'&&left(e)>-5000))alarm();else if(ph==='run')start()}
+    shown=ph}
+}
+let actx=null,wl=null;
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}}
+async function wake(on){try{if(!on){if(wl){const w=wl;wl=null;await w.release()}}else if('wakeLock'in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch{}}
+function alarm(){navigator.vibrate&&navigator.vibrate([500,150,500,150,500]);if(!actx)return;const t0=actx.currentTime;
+  for(let i=0;i<10;i++){const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.2;o.type='square';o.frequency.value=i%2?620:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)}}
+function start(){navigator.vibrate&&navigator.vibrate(300);if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)}
+function bar(s){
+  const e=E(),ph=phase(e),dead=isDead(e.p,s.me),nm=i=>esc(G.n[i]??'Alguien');
+  const go=`<button class="btn green" data-a="start">▶ Empezar ronda ${e.k+1} para todos (${fmt(G.m*1000)})</button>`;
+  const undoDead=dead?`<button class="link" data-a="alive">${dead==='v'?'No me han expulsado':'No he muerto'}: ha sido sin querer</button>`:'';
+  let h='';
+  if(!live)h='<div class="off">Sin conexión. Reintentando… Si pasa algo, ¡grítalo!</div>';
+  if(ph==='lobby'){
+    const miss=G.n.filter((_,i)=>!(S.dev||{})['j'+i]);
+    h+=`<div class="center mut small" style="margin-bottom:8px">${miss.length?`Faltan por entrar: ${miss.map(esc).join(', ')}`:'Estáis todos. Mirad vuestras tareas y empezad cuando queráis.'}</div>${go}`;
+  }else if(ph==='run'){
+    h+=`<div class="row"><div class="clock" id="clk" role="timer">${fmt(left(e))}</div>${dead?'<div style="flex:1">👻 Estás eliminado. Quédate en el sitio sin hablar hasta que te encuentren.</div>':'<button class="btn red" data-a="body">💀 He encontrado un muerto</button>'}</div>`
+      +(dead?undoDead:'<div class="two"><button class="btn ghost" data-a="meet">🚨 Reunión</button><button class="btn ghost" data-a="dead">👻 He muerto</button></div>');
+  }else if(ph==='win'){
+    const w=winner(e),{imps}=deal(G,e.p);
+    h+=`<div class="alert" style="color:var(--${w.side==='crew'?'cyan':'red'})">${w.side==='crew'?'🚀 ¡Gana la tripulación!':'🔪 ¡Ganan los impostores!'}</div><div class="center small" style="margin-bottom:10px">${w.why}<br>${imps.length>1?'Los impostores eran':'El impostor era'} <b>${imps.map(nm).join(', ')}</b>.</div><button class="btn green" data-a="next">Siguiente partida para todos</button>${undoDead}`;
+  }else{
+    const x=G.n.map((_,i)=>i).filter(i=>isDead(e.p,i)),{imps}=deal(G,e.p);
+    h+=`<div class="alert">${ph==='over'?'⏰ ¡Se acabó el tiempo! Todos a la reunión':e.why==='body'?`💀 ${nm(e.by)} ha encontrado un muerto`:`🚨 ${nm(e.by)} convoca una reunión`}</div>
+    <div class="center small" style="margin-bottom:10px">${x.length?'Fuera de juego: '+x.map(i=>`<b>${nm(i)}</b>${isDead(e.p,i)==='v'?` (expulsado, ${imps.includes(i)?'era':'no era'} impostor)`:''}`).join(', '):'De momento no hay ningún eliminado.'}</div>${go}`
+      +(dead?undoDead:'<button class="btn ghost" style="margin-top:8px;padding:11px" data-a="voted">Me han expulsado en la votación</button>')
+      +(ph==='meet'&&left(e)>0?'<button class="link" data-a="undo">Reunión sin querer: seguir la ronda</button>':'');
+  }
+  return `<div class="bar"><div>${h}</div></div>`;
+}
+setInterval(()=>{
+  const e=G&&st().me!==null?E():null,ph=e&&phase(e);
+  if(ph==='run'){const c=$('#clk'),l=left(e);if(c){c.textContent=fmt(l);c.classList.toggle('low',l<=15000)}}
+  if(ph&&ph!==shown){react(e);render()}
+  wake(!!e);
+},250);
+
+/* ---- pantallas ---- */
+const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:10px">
+<li>Mira tu papel sin que nadie vea tu pantalla. Cuando estéis todos, uno pulsa «Empezar» y la cuenta atrás arranca en todos los móviles.</li>
+<li><b>Tripulación:</b> haz tus tareas por la casa, en el orden que quieras, y márcalas.</li>
+<li><b>Impostor:</b> finge que haces las tuyas y elimina a la gente tocándole el hombro sin que te vean.</li>
+<li>Si te eliminan, pulsa «He muerto» y quédate en el sitio sin hablar. Nadie se entera hasta la reunión. Si te pillan fuera, no te congeles: espera dentro, junto a la puerta.</li>
+<li>Si encuentras a un eliminado, pulsa «He encontrado un muerto». Si solo sospechas, pulsa «Reunión». Suena en todos los móviles y se para el reloj.</li>
+<li>En la reunión habláis y votáis a mano alzada. El expulsado pulsa «Me han expulsado».</li>
+<li><b>Gana la tripulación</b> si expulsa a todos los impostores o si todos los tripulantes vivos terminan sus tareas.</li>
+<li><b>Ganan los impostores</b> si quedan tantos como tripulantes. Si sois 3, el impostor tiene que eliminar a los dos.</li>
+<li>Dejad la pantalla encendida y el volumen alto para oír los avisos.</li></ol></details>`;
+function setup(){
+  const step=(k,l,v)=>`<div class="cfg"><span>${l}</span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Menos">−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Más">+</button></div></div>`;
+  const last=ls.get('last',null);let i=0;
+  return `<div class="logo">IMPOSTOR<span>EN CASA</span></div><p class="center mut">Tareas absurdas por toda la casa y un impostor secreto.</p>
+  ${bad?'<div class="card">Ese enlace está incompleto o es de una versión anterior. Pide que te manden uno nuevo.</div>':''}
+  ${last&&!bad?`<button class="btn ghost" data-a="last">Volver a la última partida</button>`:''}
+  <div class="card"><h3>1. ¿Quién juega? (${D.n.length})</h3><form class="add" data-f="name"><input type="text" id="nm" maxlength="16" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir jugador">+</button></form>
+  <div class="names">${D.n.map((n,i)=>`<div class="name">${esc(n)}<button class="del" data-a="deln" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')}</div></div>
+  <div class="card"><h3>2. Reparto</h3>${step('t','Tareas por persona',D.t)}${step('i','Impostores',D.i)}${step('m','Tiempo de cada ronda',fmt(D.m*1000))}</div>
+  <div class="card"><h3>3. Tareas (${avail()} en juego)</h3><p class="mut small">A cada uno le tocan en sitios distintos. Quita las que no quieras y añade las tuyas.</p>
+  <details data-d="own"><summary>⭐ Las mías (${D.c.length})</summary><select id="tz" aria-label="Sitio de la tarea">${CATS.map(([ico,l],z)=>`<option value="${z}" ${z===D.z?'selected':''}>${ico} ${l}</option>`).join('')}</select><form class="add" data-f="task"><input type="text" id="tk" maxlength="130" placeholder="Ej. Baila con la fregona" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir tarea">+</button></form>
+  ${D.c.map(([z,t],i)=>`<div class="pick"><span>${CATS[z][0]} ${esc(t)}</span><button class="del" data-a="delt" data-i="${i}" aria-label="Quitar tarea">✕</button></div>`).join('')}</details>
+  ${CATS.map(([ico,l,list],c)=>{const from=i;i+=list.length;const on=list.filter((_,j)=>!D.x.includes(from+j)).length;
+    return `<details data-d="${c}"><summary>${ico} ${l} (${on}/${list.length})</summary><button class="btn ghost" style="padding:10px" data-a="cat" data-from="${from}" data-n="${list.length}" data-on="${on}">${on?'Quitar todas':'Poner todas'}</button>${list.map((t,j)=>`<label class="pick"><input type="checkbox" data-x="${from+j}" ${D.x.includes(from+j)?'':'checked'}><span>${esc(t)}</span></label>`).join('')}</details>`}).join('')}</div>
+  <button class="btn red" data-a="create" ${D.n.length<3?'disabled':''}>Repartir y crear enlace</button>
+  ${D.n.length<3?'<p class="center mut">Añade al menos 3 jugadores.</p>':''}<div class="card">${RULES}</div>`;
+}
+function shareCard(){
+  let qr='';try{const q=qrcode(0,'L');q.addData(location.href);q.make();if(q.getModuleCount()<=121)qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch{}
+  return `<div class="card center"><h3>Manda este enlace a todos</h3><p class="mut small">Es el mismo para todo el grupo. Cada uno elige su nombre y necesita internet: vale con datos.</p><button class="btn" data-a="share">📲 Compartir enlace</button>${qr?`<div class="qr">${qr}</div>`:''}</div>`;
+}
+function pick(){return `<div class="logo">IMPOSTOR<span>EN CASA</span></div>${share?shareCard():''}
+  <div class="card"><h3>¿Quién eres?</h3><p class="mut small">Elige solo tu nombre: verás tu papel secreto.</p>${G.n.map((n,i)=>{const t=(S.dev||{})['j'+i];return `<button class="who${t&&t!==DEV?' taken':''}" data-a="me" data-i="${i}">${esc(n)}${t&&t!==DEV?' · ya dentro':''}</button>`}).join('')}</div>
+  ${share?'':'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}<button class="btn ghost" data-a="new">Crear otra partida</button>`}
+function play(s){
+  const r=E().p,{imps,tasks}=deal(G,r),imp=imps.includes(s.me),my=tasks[s.me],d=s.d[r]||[],n=my.filter((_,i)=>d.includes(i)).length;
+  const mates=imps.filter(i=>i!==s.me).map(i=>esc(G.n[i]));
+  return `<div class="top"><div class="big">${esc(G.n[s.me])}</div><span class="pill">Partida ${r}</span></div>
+  <div class="role ${imp?'imp':'crew'}" data-hold><div class="out"><div style="font-size:40px">👁️</div>Mantén pulsado para ver tu papel<div class="mut small">Que nadie mire tu pantalla</div></div>
+  <div class="in"><div class="rt">${imp?'IMPOSTOR':'TRIPULANTE'}</div>${imp?`Elimina a los demás tocándoles el hombro. Tus tareas son falsas: finge que las haces.${mates.length?`<br>Contigo: <b>${mates.join(', ')}</b>`:''}`:`Haz tus tareas y descubre ${G.i>1?`a los ${G.i} impostores`:'al impostor'}.`}</div></div>
+  <div class="card"><div class="top"><h3 style="margin:0">Tus tareas</h3><span class="pill">${n}/${my.length}</span></div>
+  ${my.map((t,i)=>`<button class="task${d.includes(i)?' done':''}" data-a="task" data-i="${i}" aria-pressed="${d.includes(i)}"><span class="chk">${d.includes(i)?'✓':''}</span><span>${t.ico}</span><span class="t"><small>${esc(t.sitio)}</small>${esc(t.txt)}</span></button>`).join('')}
+  ${n===my.length?'<p class="center" style="color:var(--green);margin-bottom:0">¡Lista terminada! Sigue paseando y vigila a los demás.</p>':''}</div>
+  <div class="card">${RULES}</div>${share?shareCard():'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}
+  <button class="btn ghost" data-a="skip">Terminar y pasar a la partida ${r+1}</button><button class="btn ghost" data-a="notme">No soy ${esc(G.n[s.me])}</button><button class="btn ghost" data-a="new">Crear otra partida con otros jugadores</button><div style="height:230px"></div>${bar(s)}`;
+}
+function render(){
+  const open=[...document.querySelectorAll('details[data-d][open]')].map(e=>e.dataset.d);
+  const s=G&&st(),held=!!$('.role.show');
+  $('#app').innerHTML=!G?setup():G.n[s.me]===undefined?pick():play(s);
+  open.forEach(k=>{const e=$(`details[data-d="${k}"]`);if(e)e.open=true});
+  if(held&&$('.role'))$('.role').classList.add('show');
+}
+/* ---- acciones ---- */
+const go=h=>{location.hash=h;scrollTo(0,0)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;
+  unlock();
+  const e0=E(),sm=G?st().me:null,URG=['start','body','meet','dead','voted','undo','next','alive'];
+  if(URG.includes(b.dataset.a)&&Date.now()-changed<900)return;   // evita el doble toque cuando cambian los botones
+  switch(b.dataset.a){
+    case'inc':case'dec':{const k=b.dataset.k,[mn,mx,by]=k==='m'?[60,900,30]:k==='t'?[1,10,1]:[1,maxImps(D.n.length||3),1];D[k]=Math.min(mx,Math.max(mn,D[k]+(b.dataset.a==='inc'?by:-by)));saveD();break}
+    case'deln':D.n.splice(i,1);D.i=Math.min(D.i,maxImps(D.n.length));saveD();break;
+    case'delt':D.c.splice(i,1);saveD();break;
+    case'cat':{const f=+b.dataset.from,n=+b.dataset.n;D.x=D.x.filter(x=>x<f||x>=f+n);if(+b.dataset.on)for(let j=0;j<n;j++)D.x.push(f+j);saveD();break}
+    case'create':{
+      if(avail()<D.t)return toast('Deja al menos '+D.t+' tareas en juego');
+      if(avail()<D.t*D.n.length&&!confirm('Hay '+avail()+' tareas para repartir '+D.t*D.n.length+': algunas saldrán a más de una persona. ¿Seguir?'))return;
+      const s=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(36).padStart(2,'0')).join('');
+      share=true;go('#p='+encode({v:VER,n:D.n,t:D.t,i:D.i,m:D.m,s,x:D.x,c:D.c}));return}
+    case'last':go(ls.get('last',''));return;
+    case'new':if(confirm('¿Preparar otra partida? Esta seguirá funcionando con su enlace.')){share=false;go('')}return;
+    case'share':if(navigator.share)navigator.share({title:'Impostor en Casa',text:'Entra y elige tu nombre:',url:location.href}).catch(()=>{});
+      else(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast('Enlace copiado'),()=>toast('Copia el enlace de la barra del navegador'));return;
+    case'showshare':share=true;break;
+    case'me':{const t=(S.dev||{})['j'+i];if(!confirm(t&&t!==DEV?G.n[i]+' ya ha entrado desde otro móvil. ¿Seguro que eres tú?':'¿Eres '+G.n[i]+'?'))return;setSt({me:i});send({['dev/j'+i]:DEV});share=false;shown=phase(E());report();scrollTo(0,0);break}
+    case'notme':if(!confirm('¿Elegir otro nombre? No mires el papel de otra persona.'))return;send({['dev/j'+sm]:null});setSt({me:null});scrollTo(0,0);break;
+    case'start':{const miss=G.n.filter((_,j)=>!(S.dev||{})['j'+j]);
+      if(e0.ph==='lobby'&&miss.length&&!confirm('Faltan por entrar: '+miss.join(', ')+'. Si no van a jugar, es mejor crear otra partida sin ellos. ¿Empezar igualmente?'))return;
+      send({e:{p:e0.p,ph:'run',k:e0.k+1,t0:{'.sv':'timestamp'}}},true);return}
+    case'body':case'meet':send({'e/ph':'meet','e/why':b.dataset.a,'e/by':sm},true);return;
+    case'undo':send({'e/ph':'run'},true);return;
+    case'dead':if(deal(G,e0.p).imps.includes(sm))return toast('A ti solo te pueden expulsar en una votación');send({['x/p'+e0.p+'/j'+sm]:'k'});return;
+    case'voted':if(!confirm('¿Te han expulsado en la votación?'))return;send({['x/p'+e0.p+'/j'+sm]:'v'});return;
+    case'alive':send({['x/p'+e0.p+'/j'+sm]:null});return;
+    case'skip':if(!confirm('¿Terminar esta partida para todos y pasar a la siguiente?'))return;
+    case'next':send({e:{p:e0.p+1,ph:'lobby',k:0,t0:0}},true);return;
+    case'task':{const s=st(),p=e0.p,d=s.d[p]||[];if(winner(e0))return;s.d[p]=d.includes(i)?d.filter(x=>x!==i):[...d,i];setSt({d:s.d});report();navigator.vibrate&&navigator.vibrate(30);break}
+  }
+  render();
+});
+document.addEventListener('change',e=>{if(e.target.id==='tz'){D.z=+e.target.value;saveD();return}const x=e.target.dataset.x;if(x===undefined)return;D.x=D.x.filter(v=>v!==+x);if(!e.target.checked)D.x.push(+x);saveD();render()});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.dataset.f==='name'){const n=clean($('#nm').value,16);if(!n)return;
+    if(D.n.length>=MAXP)return toast('Máximo '+MAXP+' jugadores');
+    if(D.n.some(x=>x.toLowerCase()===n.toLowerCase()))return toast('Ya hay alguien con ese nombre');
+    D.n.push(n);saveD();render();$('#nm').focus();
+  }else{const t=clean($('#tk').value,130);if(!t)return;if(D.c.length>=MAXC)return toast('Máximo '+MAXC+' tareas propias');D.c.push([D.z,t]);saveD();render();$('#tk').focus()}
+});
+const hide=()=>document.querySelectorAll('.role.show').forEach(e=>e.classList.remove('show'));
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('[data-hold]');if(r)r.classList.add('show')});
+['pointerup','pointercancel','visibilitychange'].forEach(t=>document.addEventListener(t,hide));addEventListener('blur',hide);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
+addEventListener('hashchange',load);load();
+</script>
+</body>
+</html>
