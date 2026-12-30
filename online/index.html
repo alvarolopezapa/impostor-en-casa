@@ -65,6 +65,9 @@ ol{margin:0;padding-left:20px;color:var(--mut)}li{margin:7px 0}
 .two{display:flex;gap:8px;margin-top:8px}.two .btn{padding:11px;font-size:15px}
 .off{background:#3a0f1d;color:#ffb3c2;border-radius:12px;padding:8px;margin-bottom:10px;text-align:center;font-size:14px}
 .who.taken{opacity:.5}
+.who.sel{border-color:#ffe14d;background:#3a3410}.who:disabled{cursor:default}
+.meet .alert{font-size:24px;margin:18px 0 10px}.meet .who.abs{color:var(--mut)}
+.vt{padding:10px 0;border-top:1px solid #ffffff18;overflow-wrap:anywhere}.vt b{font-size:18px}.vt.out b{color:var(--red)}.vt span{float:right;color:var(--cyan)}
 .link{display:block;margin:10px auto 0;border:0;background:none;color:var(--mut);font-size:14px;font-weight:800;text-decoration:underline;cursor:pointer;padding:6px}
 .alert{font-size:19px;font-weight:900;text-align:center;margin-bottom:10px}
 .tabs,.views{display:flex;gap:8px;margin:14px 0 0}.tabs button,.views button{flex:1;padding:13px 6px;border-radius:12px;border:2px solid var(--line);background:#0b1030;color:var(--mut);font-weight:900;font-size:16px;cursor:pointer}
@@ -164,7 +167,8 @@ const setSt=o=>ls.set('g_'+G.s,Object.assign(st(),o));
 const avail=()=>ALL.length-D.x.length+D.c.length;
 
 /* ---- sincronización ----
-   S es la copia local de la sala: e=estado {p:partida,ph:lobby|run|meet,k:ronda,t0:inicio,why,by},
+   S es la copia local de la sala: e=estado {p:partida,ph:lobby|run|meet,k:ronda,t0:inicio,why,by,
+   vo:votación open|end,vn:número de votación,vr:expulsado o 'x'}, v=votos de cada votación,
    dev=móvil de cada jugador, x=eliminados y f=tareas acabadas de cada partida.
    La victoria no se guarda: cada móvil la calcula igual con esos datos. */
 let S={},es=null,live=false,lastMsg=0,offset=0,queue=[],busy=false,changed=0;
@@ -233,7 +237,9 @@ let shown=null;
 function react(b){
   const e=E(),ph=phase(e);if(!G||st().me===null){shown=ph;return}
   if(b.p!==e.p){report();scrollTo(0,0)}
+  if((b.vo||'')!==(e.vo||'')||(b.vn||0)!==(e.vn||0)){changed=Date.now();scrollTo(0,0);if(e.vo==='open'&&!winner(e))start()}
   if(ph!==shown){changed=Date.now();
+    if(ph==='meet'||ph==='over'||ph==='win')scrollTo(0,0);
     if(shown!==null){if(ph==='meet'||ph==='win'||(ph==='over'&&left(e)>-5000))alarm();else if(ph==='run')start()}
     shown=ph}
 }
@@ -246,31 +252,80 @@ function start(){navigator.vibrate&&navigator.vibrate(300);if(!actx)return;const
 function bar(s){
   const e=E(),ph=phase(e),dead=isDead(e.p,s.me),nm=i=>esc(G.n[i]??'Alguien');
   const go=`<button class="btn green" data-a="start">▶ Empezar ronda ${e.k+1} para todos (${fmt(G.m*1000)})</button>`;
-  const undoDead=dead?`<button class="link" data-a="alive">${dead==='v'?'No me han expulsado':'No he muerto'}: ha sido sin querer</button>`:'';
+  const undoDead=dead==='k'?'<button class="link" data-a="alive">No he muerto: ha sido sin querer</button>':'';
   let h='';
   if(!live)h='<div class="off">Sin conexión. Reintentando… Si pasa algo, ¡grítalo!</div>';
   if(ph==='lobby'){
     const miss=G.n.filter((_,i)=>!(S.dev||{})['j'+i]);
     h+=`<div class="center mut small" style="margin-bottom:8px">${miss.length?`Faltan por entrar: ${miss.map(esc).join(', ')}`:'Estáis todos. Mirad vuestras tareas y empezad cuando queráis.'}</div>${go}`;
   }else if(ph==='run'){
-    h+=`<div class="row"><div class="clock" id="clk" role="timer">${fmt(left(e))}</div>${dead?'<div style="flex:1">👻 Estás eliminado. Quédate en el sitio sin hablar hasta que te encuentren.</div>':'<button class="btn red" data-a="body">💀 He encontrado un muerto</button>'}</div>`
+    h+=`<div class="row"><div class="clock" id="clk" role="timer">${fmt(left(e))}</div>${dead?'<div style="flex:1">👻 '+(dead==='v'?'Te han expulsado. Ya no juegas esta partida: ni una pista a los demás.':'Estás eliminado. Quédate en el sitio sin hablar hasta que te encuentren.')+'</div>':'<button class="btn red" data-a="body">💀 He encontrado un muerto</button>'}</div>`
       +(dead?undoDead:'<div class="two"><button class="btn ghost" data-a="meet">🚨 Reunión</button><button class="btn ghost" data-a="dead">👻 He muerto</button></div>');
   }else if(ph==='win'){
     const w=winner(e),{imps}=deal(G,e.p);
     h+=`<div class="alert" style="color:var(--${w.side==='crew'?'cyan':'red'})">${w.side==='crew'?'🚀 ¡Gana la tripulación!':'🔪 ¡Ganan los impostores!'}</div><div class="center small" style="margin-bottom:10px">${w.why}<br>${imps.length>1?'Los impostores eran':'El impostor era'} <b>${imps.map(nm).join(', ')}</b>.</div><button class="btn green" data-a="next">Siguiente partida para todos</button>${undoDead}`;
-  }else{
-    const x=G.n.map((_,i)=>i).filter(i=>isDead(e.p,i)),{imps}=deal(G,e.p);
-    h+=`<div class="alert">${ph==='over'?'⏰ ¡Se acabó el tiempo! Todos a la reunión':e.why==='body'?`💀 ${nm(e.by)} ha encontrado un muerto`:`🚨 ${nm(e.by)} convoca una reunión`}</div>
-    <div class="center small" style="margin-bottom:10px">${x.length?'Fuera de juego: '+x.map(i=>`<b>${nm(i)}</b>${isDead(e.p,i)==='v'?` (expulsado, ${imps.includes(i)?'era':'no era'} impostor)`:''}`).join(', '):'De momento no hay ningún eliminado.'}</div>${go}`
-      +(dead?undoDead:'<button class="btn ghost" style="margin-top:8px;padding:11px" data-a="voted">Me han expulsado en la votación</button>')
-      +(ph==='meet'&&left(e)>0?'<button class="link" data-a="undo">Reunión sin querer: seguir la ronda</button>':'');
   }
   return `<div class="bar"><div>${h}</div></div>`;
+}
+/* ---- reunión y votación ----
+   Mientras dura solo se ve esta pantalla. Los votos no se pueden cambiar y se enseñan al
+   acabar. Cuando han votado todos los vivos, cualquier móvil cierra la votación: todos
+   calculan lo mismo, así que da igual cuál lo haga. */
+let VS=null,mine=null,closeAt=0;
+const vkey=e=>'k'+e.k+'n'+(e.vn||0);
+const votes=e=>{const v=Object.assign({},of('v',e.p)[vkey(e)]);if(mine&&mine.id===G.s+e.p+vkey(e))v['j'+st().me]=mine.v;return v};
+const voters=e=>G.n.map((_,i)=>i).filter(i=>!isDead(e.p,i)||(e.vo==='end'&&i===e.vr));
+function count(e){
+  const v=votes(e),by={},who=voters(e);who.forEach(i=>{const t=v['j'+i],k=who.includes(t)?t:'x';(by[k]=by[k]||[]).push(i)});
+  const n=k=>(by[k]||[]).length,top=who.filter(i=>n(i)).sort((a,b)=>n(b)-n(a)),res=top.length&&n(top[0])>n('x')&&(top.length<2||n(top[0])>n(top[1]))?top[0]:'x';
+  return{v,by,top,res,miss:who.filter(i=>v['j'+i]===undefined)};
+}
+function closeVote(){const e=E(),{res}=count(e);send({'e/vo':'end','e/vr':res,...(res==='x'?{}:{['x/p'+e.p+'/j'+res]:'v'})},true)}
+function autoClose(e){
+  if(e.vo!=='open'||!live||winner(e)||Object.values(count(e).miss).length){closeAt=0;return}
+  if(!closeAt)closeAt=Date.now()+300+Math.random()*700;else if(Date.now()>closeAt){closeAt=Date.now()+4000;closeVote()}
+}
+const inMeet=e=>{const ph=phase(e);return ph==='meet'||ph==='over'||(ph==='win'&&e.vo==='end')};
+function meeting(s){
+  const e=E(),ph=phase(e),dead=isDead(e.p,s.me),nm=i=>esc(G.n[i]??'Alguien'),{imps}=deal(G,e.p),c=count(e);
+  const go=(t,k)=>`<button class="btn ${k}" data-a="start">▶ ${t}</button>`,ronda=`Empezar ronda ${e.k+1} para todos (${fmt(G.m*1000)})`;
+  const forgot=dead?'':'<button class="link" data-a="dead">Me habían eliminado y no lo marqué</button>';
+  let h=live?'':'<div class="off">Sin conexión. Reintentando…</div>';
+  h+=`<div class="top"><div class="big">${esc(G.n[s.me])}</div><span class="pill">Partida ${e.p}</span></div>`;
+  if(e.vo==='end'){
+    const r=e.vr,out=r!=='x'&&r!==undefined,w=winner(e);
+    h+=`<div class="alert">${out?`🚪 Expulsión: ${nm(r)}`:'🤷 No se expulsa a nadie'}</div><p class="center">${out?(imps.includes(r)?'<b style="color:var(--cyan)">Era impostor.</b>':'<b style="color:var(--red)">No era impostor.</b>'):'Ha habido empate o han ganado las abstenciones.'}</p>
+    <div class="card"><h3>Los votos</h3>${c.top.map(i=>`<div class="vt${i===r?' out':''}"><span>${c.by[i].length}</span><b>${nm(i)}</b><div class="mut small">${c.by[i].map(nm).join(', ')}</div></div>`).join('')}${c.by.x?`<div class="vt"><span>${c.by.x.length}</span><b>Abstención</b><div class="mut small">${c.by.x.map(nm).join(', ')}</div></div>`:''}</div>`;
+    if(w)h+=`<div class="card center"><div class="alert" style="margin-top:0;color:var(--${w.side==='crew'?'cyan':'red'})">${w.side==='crew'?'🚀 ¡Gana la tripulación!':'🔪 ¡Ganan los impostores!'}</div>${w.why}<br>${imps.length>1?'Los impostores eran':'El impostor era'} <b>${imps.map(nm).join(', ')}</b>.</div><button class="btn green" data-a="next">Siguiente partida para todos</button>`;
+    else h+=go(ronda,'green')+(out?'':'<button class="btn ghost" data-a="vote">🗳️ Repetir la votación</button>');
+  }else if(e.vo==='open'){
+    const my=c.v['j'+s.me],who=voters(e),faltan=`<p class="center mut">Han votado ${who.length-c.miss.length} de ${who.length}.${c.miss.length?` Faltan: ${c.miss.map(nm).join(', ')}`:' Contando…'}</p>`;
+    h+='<div class="alert">🗳️ Votación</div>';
+    if(dead)h+='<p class="center">👻 Estás fuera de juego: no votas y no puedes dar pistas.</p>'+faltan;
+    else if(my!==undefined)h+=`<p class="center">${my==='x'?'Te has abstenido.':`Has votado a <b>${nm(my)}</b>.`} Los votos se verán cuando acabéis todos.</p>`+faltan;
+    else{
+      const sel=VS&&VS.id===vkey(e)&&(VS.v==='x'||who.includes(VS.v))?VS.v:null;
+      h+=`<p class="center mut small">Elige a una persona o abstente. No podrás cambiar tu voto. Si hay empate o ganan las abstenciones, no sale nadie.</p>
+      <div role="radiogroup" aria-label="Tu voto">${who.filter(i=>i!==s.me).map(i=>`<button class="who${sel===i?' sel':''}" role="radio" aria-checked="${sel===i}" data-a="pickv" data-v="${i}">${nm(i)}</button>`).join('')}<button class="who abs${sel==='x'?' sel':''}" role="radio" aria-checked="${sel==='x'}" data-a="pickv" data-v="x">Me abstengo</button></div>
+      <button class="btn red" data-a="cast" ${sel===null?'disabled':''}>${sel===null?'Elige una opción':sel==='x'?'Confirmar abstención':'Votar a '+nm(sel)}</button>`+faltan+forgot;
+    }
+    if(!dead&&my!==undefined&&c.miss.length)h+='<button class="link" data-a="endvote">Cerrar la votación sin esperar a los que faltan</button>';
+  }else{
+    const x=G.n.map((_,i)=>i).filter(i=>isDead(e.p,i));
+    h+=`<div class="alert">${ph==='over'?'⏰ ¡Se acabó el tiempo! Todos a la reunión':e.why==='body'?`💀 ${nm(e.by)} ha encontrado un muerto`:`🚨 ${nm(e.by)} convoca una reunión`}</div>
+    <div class="card center">${x.length?'Fuera de juego: '+x.map(i=>`<b>${nm(i)}</b>${isDead(e.p,i)==='v'?` (expulsado, ${imps.includes(i)?'era':'no era'} impostor)`:''}`).join(', '):'De momento no hay ningún eliminado.'}</div>
+    <p class="center mut">Juntaos y hablad. Cuando lo tengáis claro, cualquiera que siga en juego pide la votación y sale en todos los móviles.</p>`
+      +(dead?'<p class="center">👻 Estás fuera de juego: ni una palabra.</p>':'<button class="btn red" data-a="vote">🗳️ Pedir votación</button>')
+      +go('Seguir sin votar: '+ronda.toLowerCase(),'ghost')+(dead==='k'?'<button class="link" data-a="alive">No he muerto: ha sido sin querer</button>':forgot)
+      +(ph==='meet'&&left(e)>0?'<button class="link" data-a="undo">Reunión sin querer: seguir la ronda</button>':'');
+  }
+  return `<div class="meet">${h}</div>`;
 }
 setInterval(()=>{
   const e=G&&st().me!==null?E():null,ph=e&&phase(e);
   if(ph==='run'){const c=$('#clk'),l=left(e);if(c){c.textContent=fmt(l);c.classList.toggle('low',l<=15000)}}
   if(ph&&ph!==shown){react(e);render()}
+  if(e)autoClose(e);
   wake(!!e);
 },250);
 
@@ -472,7 +527,7 @@ const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:
 <li><b>Impostor:</b> finge que haces las tuyas y elimina a la gente tocándole el hombro sin que te vean.</li>
 <li>Si te eliminan, pulsa «He muerto» y quédate en el sitio sin hablar. Nadie se entera hasta la reunión. Si te pillan fuera, no te congeles: espera dentro, junto a la puerta.</li>
 <li>Si encuentras a un eliminado, pulsa «He encontrado un muerto». Si solo sospechas, pulsa «Reunión». Suena en todos los móviles y se para el reloj.</li>
-<li>En la reunión habláis y votáis a mano alzada. El expulsado pulsa «Me han expulsado».</li>
+<li>En la reunión habláis. Cuando alguien pulsa «Pedir votación», cada uno vota desde su móvil a una persona o se abstiene. Sale quien tenga más votos; con empate o mayoría de abstenciones, nadie.</li>
 <li><b>Gana la tripulación</b> si expulsa a todos los impostores o si todos los tripulantes vivos terminan sus tareas.</li>
 <li><b>Ganan los impostores</b> si quedan tantos como tripulantes. Si sois 3, el impostor tiene que eliminar a los dos.</li>
 <li>Dejad la pantalla encendida y el volumen alto para oír los avisos.</li></ol></details>`;
@@ -502,6 +557,7 @@ function pick(){return `<div class="logo">IMPOSTOR<span>EN CASA</span></div>${sh
   <div class="card"><h3>¿Quién eres?</h3><p class="mut small">Elige solo tu nombre: verás tu papel secreto.</p>${G.n.map((n,i)=>{const t=(S.dev||{})['j'+i];return `<button class="who${t&&t!==DEV?' taken':''}" data-a="me" data-i="${i}">${esc(n)}${t&&t!==DEV?' · ya dentro':''}</button>`}).join('')}</div>
   ${share?'':'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}<button class="btn ghost" data-a="new">Crear otra partida</button>`}
 function play(s){
+  if(inMeet(E()))return meeting(s);
   const r=E().p,{imps,tasks}=deal(G,r),imp=imps.includes(s.me),my=tasks[s.me],d=s.d[r]||[],n=my.filter((_,i)=>d.includes(i)).length;
   const mates=imps.filter(i=>i!==s.me).map(i=>esc(G.n[i]));
   return `<div class="top"><div class="big">${esc(G.n[s.me])}</div><span class="pill">Partida ${r}</span></div>
@@ -527,7 +583,7 @@ const go=h=>{location.hash=h;scrollTo(0,0)};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;
   unlock();
-  const e0=E(),sm=G?st().me:null,URG=['start','body','meet','dead','voted','undo','next','alive'];
+  const e0=E(),sm=G?st().me:null,URG=['start','body','meet','dead','vote','cast','endvote','undo','next','alive'];
   if(URG.includes(b.dataset.a)&&Date.now()-changed<900)return;   // evita el doble toque cuando cambian los botones
   switch(b.dataset.a){
     case'inc':case'dec':{const k=b.dataset.k,[mn,mx,by]=k==='m'?[60,900,30]:k==='t'?[1,10,1]:[1,maxImps(D.n.length||3),1];D[k]=Math.min(mx,Math.max(mn,D[k]+(b.dataset.a==='inc'?by:-by)));saveD();break}
@@ -555,10 +611,14 @@ document.addEventListener('click',e=>{
     case'start':{const miss=G.n.filter((_,j)=>!(S.dev||{})['j'+j]);
       if(e0.ph==='lobby'&&miss.length&&!confirm('Faltan por entrar: '+miss.join(', ')+'. Si no van a jugar, es mejor crear otra partida sin ellos. ¿Empezar igualmente?'))return;
       send({e:{p:e0.p,ph:'run',k:e0.k+1,t0:{'.sv':'timestamp'}}},true);return}
-    case'body':case'meet':send({'e/ph':'meet','e/why':b.dataset.a,'e/by':sm},true);return;
-    case'undo':send({'e/ph':'run'},true);return;
+    case'body':case'meet':send({'e/ph':'meet','e/why':b.dataset.a,'e/by':sm,'e/vo':null},true);return;
+    case'undo':send({'e/ph':'run','e/vo':null},true);return;
     case'dead':if(deal(G,e0.p).imps.includes(sm))return toast('A ti solo te pueden expulsar en una votación');send({['x/p'+e0.p+'/j'+sm]:'k'});return;
-    case'voted':if(!confirm('¿Te han expulsado en la votación?'))return;send({['x/p'+e0.p+'/j'+sm]:'v'});return;
+    case'vote':if(e0.vo==='open')return;send({'e/vn':(e0.vn||0)+1,'e/vo':'open','e/vr':null},true);return;
+    case'pickv':VS={id:vkey(e0),v:b.dataset.v==='x'?'x':+b.dataset.v};break;
+    case'cast':{if(e0.vo!=='open'||!VS||VS.id!==vkey(e0)||isDead(e0.p,sm)||votes(e0)['j'+sm]!==undefined)return;
+      mine={id:G.s+e0.p+vkey(e0),v:VS.v};send({['v/p'+e0.p+'/'+vkey(e0)+'/j'+sm]:VS.v});scrollTo(0,0);break}
+    case'endvote':{const m=count(e0).miss;if(e0.vo!=='open'||!confirm('Faltan por votar: '+m.map(i=>G.n[i]).join(', ')+'. Contarán como abstención. ¿Cerrar?'))return;closeVote();return}
     case'alive':send({['x/p'+e0.p+'/j'+sm]:null});return;
     case'skip':if(!confirm('¿Terminar esta partida para todos y pasar a la siguiente?'))return;
     case'next':send({e:{p:e0.p+1,ph:'lobby',k:0,t0:0}},true);return;
