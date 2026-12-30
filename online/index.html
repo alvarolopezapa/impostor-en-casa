@@ -244,10 +244,13 @@ function react(b){
     shown=ph}
 }
 let actx=null,wl=null;
-function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}}
+/* 'ambient' suena por encima de la música de otras apps sin pararla. A cambio, el iPhone lo
+   calla si está en silencio ('playback' sonaría siempre, pero corta Spotify). */
+const mezcla=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch{}};mezcla();
+function unlock(){mezcla();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}}
 async function wake(on){try{if(!on){if(wl){const w=wl;wl=null;await w.release()}}else if('wakeLock'in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch{}}
 function alarm(){navigator.vibrate&&navigator.vibrate([500,150,500,150,500]);if(!actx)return;const t0=actx.currentTime;
-  for(let i=0;i<10;i++){const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.2;o.type='square';o.frequency.value=i%2?620:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)}}
+  for(let i=0;i<10;i++){const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*.2;o.type='square';o.frequency.value=i%2?620:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.2)}}
 function start(){navigator.vibrate&&navigator.vibrate(300);if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)}
 function bar(s){
   const e=E(),ph=phase(e),dead=isDead(e.p,s.me),nm=i=>esc(G.n[i]??'Alguien');
@@ -257,7 +260,7 @@ function bar(s){
   if(!live)h='<div class="off">Sin conexión. Reintentando… Si pasa algo, ¡grítalo!</div>';
   if(ph==='lobby'){
     const miss=G.n.filter((_,i)=>!(S.dev||{})['j'+i]);
-    h+=`<div class="center mut small" style="margin-bottom:8px">${miss.length?`Faltan por entrar: ${miss.map(esc).join(', ')}`:'Estáis todos. Mirad vuestras tareas y empezad cuando queráis.'}</div>${go}`;
+    h+=`<div class="center mut small" style="margin-bottom:8px">${miss.length?`Faltan por entrar: ${miss.map(esc).join(', ')}`:'Estáis todos. Mirad vuestras tareas y empezad cuando queráis.'}${iOS?'<br>🔔 Quita el modo silencio del iPhone para oír los avisos.':''}</div>${go}`;
   }else if(ph==='run'){
     h+=`<div class="row"><div class="clock" id="clk" role="timer">${fmt(left(e))}</div>${dead?'<div style="flex:1">👻 '+(dead==='v'?'Te han expulsado. Ya no juegas esta partida: ni una pista a los demás.':'Estás eliminado. Quédate en el sitio sin hablar hasta que te encuentren.')+'</div>':'<button class="btn red" data-a="body">💀 He encontrado un muerto</button>'}</div>`
       +(dead?undoDead:'<div class="two"><button class="btn ghost" data-a="meet">🚨 Reunión</button><button class="btn ghost" data-a="dead">👻 He muerto</button></div>');
@@ -530,7 +533,7 @@ const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:
 <li>En la reunión habláis. Cuando alguien pulsa «Pedir votación», cada uno vota desde su móvil a una persona o se abstiene. Sale quien tenga más votos; con empate o mayoría de abstenciones, nadie.</li>
 <li><b>Gana la tripulación</b> si expulsa a todos los impostores o si todos los tripulantes vivos terminan sus tareas.</li>
 <li><b>Ganan los impostores</b> si quedan tantos como tripulantes. Si sois 3, el impostor tiene que eliminar a los dos.</li>
-<li>Dejad la pantalla encendida y el volumen alto para oír los avisos.</li></ol></details>`;
+<li>Dejad la pantalla encendida y el volumen alto para oír los avisos. Podéis tener música de otra app. En iPhone, quitad el modo silencio: si no, los avisos no suenan.</li></ol></details>`;
 function setup(){
   const step=(k,l,v)=>`<div class="cfg"><span>${l}</span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Menos">−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Más">+</button></div></div>`;
   const last=ls.get('last',null);let i=0;
