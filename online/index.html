@@ -84,6 +84,17 @@ i.pin{pointer-events:none;font-style:normal;opacity:.85}
 .pin b{font-weight:400;font-size:12px;line-height:1;background:var(--red);border:2px solid #fff;padding:6px 7px;box-shadow:2px 2px 0 #000;text-shadow:none}
 .pin.ok b{background:var(--green);color:#04210f}.pin.sel b{background:#ffe14d;color:#0a0e22}.pin.on,.pin.ok,.pin.sel{z-index:2}
 .num{font:400 11px "Press Start 2P",monospace;color:#ffe14d;flex:none}.task.sel{outline:2px solid #ffe14d}
+button.juego{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:22px 18px;margin:14px 0;border-radius:22px;border:2px solid var(--line);color:var(--mut);background:#0c1234;font-size:15px;font-weight:700;cursor:pointer}
+.juego i{font-style:normal;font-size:44px}.juego b{display:block;font:400 24px Bungee,system-ui,sans-serif;color:#fff;margin-bottom:4px}
+.juego.imp{border-color:var(--red);background:linear-gradient(135deg,#5a0a20,#1a0610)}.juego.pre{border-color:var(--cyan);background:linear-gradient(135deg,#0b4660,#08142a)}.juego span{color:#d5dcfa}
+.logo.q{font-size:34px;text-shadow:0 4px 0 #14587a}.logo.q span{color:#ffe14d}
+.qhead{display:flex;align-items:center;gap:12px;margin-top:12px}.qhead .clock{min-width:56px}.qbar{flex:1;height:12px;border-radius:9px;background:#0b1030;overflow:hidden}#qt{height:100%;width:100%;background:var(--cyan);border-radius:9px;transition:width .25s linear}
+.qsec{margin-top:16px;color:var(--cyan);font-size:14px;text-align:center}.qq{font-size:23px;line-height:1.25;font-weight:900;text-align:center;margin:4px 0 16px;overflow-wrap:anywhere}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 14px;margin:10px 0;border:3px solid transparent;border-radius:16px;color:#0a0e22;font-size:18px;font-weight:900;overflow-wrap:anywhere}button.op{cursor:pointer}
+.op span{flex:1}.op small{display:block;font-size:14px;font-weight:800}.op i,.op em{font-style:normal;flex:none;min-width:34px;height:34px;border-radius:10px;background:#0a0e22;color:#fff;display:grid;place-items:center}.op em{background:none;color:inherit;font-size:22px}
+.o0,.o4{background:#ff8296}.o1,.o5{background:#5fe3ff}.o2{background:#ffe14d}.o3{background:#c5a3ff}.op.sel{border-color:#fff}button.op.no{opacity:.35}
+div.op.no{background:#0c1234;border-color:var(--line);color:var(--mut)}div.op.ok{background:var(--green);border-color:#fff}
+.qres{font-size:24px;margin:16px 0 0}.qres.si{color:var(--green)}.qres.mal{color:#ff8296}.vt.yo b{color:#ffe14d}
 #toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:#fff;color:#0a0e22;padding:12px 18px;border-radius:14px;font-weight:900;width:max-content;max-width:90vw;text-align:center;display:none;z-index:9}
 </style>
 </head>
@@ -157,11 +168,14 @@ function decode(h){try{
 }catch{return null}}
 
 /* ---- estado ---- */
-let G=null,bad=false,share=false;
+let G=null,bad=false,share=false,ruta='';
 const old=()=>{try{return JSON.parse(localStorage.getItem('ics_draft2'))||{}}catch{return{}}};   // aprovecha los nombres de la versión sencilla
-const D=Object.assign({n:[],t:5,i:1,m:150,x:[],c:[],z:CATS.length-1},ls.get('draft',old()));
+const D=Object.assign({n:[],t:5,i:1,m:150,x:[],c:[],z:CATS.length-1,qt:20,qc:15,qx:[]},ls.get('draft',old()));
 const saveD=()=>ls.set('draft',D);
-function load(){const m=location.hash.match(/^#p=([\w-]+)/);G=m?decode(m[1]):null;bad=!!m&&!G;if(G)ls.set('last',location.hash);connect();render()}
+/* rutas: '' menú, #impostor y #preguntas para preparar cada juego, #p=… y #q=… partidas */
+function load(){const m=location.hash.match(/^#([pq])=([\w-]+)/),q=m?m[1]==='q':location.hash==='#preguntas';
+  G=m?(q?decodeQ:decode)(m[2]):null;bad=!!m&&!G;ruta=q?'q':m||location.hash==='#impostor'?'p':'';tab='t';shown=null;
+  document.title=(q?'Preguntas':ruta?'Impostor':'Juegos')+' en Casa';if(G){ls.set(q?'lastq':'last',location.hash);ls.set('ult',location.hash)}connect();render()}
 const st=()=>ls.get('g_'+G.s,{me:null,d:{}});
 const setSt=o=>ls.set('g_'+G.s,Object.assign(st(),o));
 const avail=()=>ALL.length-D.x.length+D.c.length;
@@ -228,6 +242,7 @@ function winner(e){
 const phase=e=>winner(e)?'win':e.ph==='run'&&left(e)<=0?'over':e.ph;
 /* avisa a la base de datos de si este jugador ha acabado sus tareas */
 function report(){
+  if(G&&G.quiz)return qReport();
   if(!live||!G||queue.length)return;const s=st(),e=E();if(s.me===null)return;
   const done=(s.d[e.p]||[]).length>=deal(G,e.p).tasks[s.me].length,was=!!of('f',e.p)['j'+s.me];
   if(done!==was)send({['f/p'+e.p+'/j'+s.me]:done||null});
@@ -235,6 +250,7 @@ function report(){
 }
 let shown=null;
 function react(b){
+  if(G&&G.quiz)return qReact();
   const e=E(),ph=phase(e);if(!G||st().me===null){shown=ph;return}
   if(b.p!==e.p){report();scrollTo(0,0)}
   if((b.vo||'')!==(e.vo||'')||(b.vn||0)!==(e.vn||0)){changed=Date.now();scrollTo(0,0);if(e.vo==='open'&&!winner(e))start()}
@@ -325,6 +341,7 @@ function meeting(s){
   return `<div class="meet">${h}</div>`;
 }
 setInterval(()=>{
+  if(G&&G.quiz){if(st().me!==null)qTick();wake(st().me!==null);return}
   const e=G&&st().me!==null?E():null,ph=e&&phase(e);
   if(ph==='run'){const c=$('#clk'),l=left(e);if(c){c.textContent=fmt(l);c.classList.toggle('low',l<=15000)}}
   if(ph&&ph!==shown){react(e);render()}
@@ -522,6 +539,195 @@ function instala(){
   const movil=iOS||/Android/i.test(navigator.userAgent);if(!ofrece&&!movil)return'';
   return `<div class="card"><h3>📲 Tenla como app</h3><p class="mut small">Con su icono y a pantalla completa, para crear y dirigir las partidas. Los demás no necesitan instalar nada.</p>${ofrece?'<button class="btn" data-a="instalar">Instalar la app</button>':iOS?'<ol class="small"><li>Abre esta página en Safari.</li><li>Pulsa Compartir (en los iPhone más nuevos está dentro del botón «···»).</li><li>Elige «Añadir a pantalla de inicio».</li></ol>':'<ol class="small"><li>Abre esta página en Chrome.</li><li>Pulsa el menú de los tres puntos.</li><li>Elige «Añadir a pantalla de inicio» o «Instalar aplicación».</li></ol>'}</div>`;
 }
+/* ---- juego de preguntas ----
+   Usa la misma sala y el mismo envío que el impostor. PREG es [sección, [pregunta, posición de
+   la correcta, dato, opciones]]. Si cambias la lista, sube QVER para que los enlaces antiguos avisen.
+   En S: h=móvil que dirige, e={p:partida,ph:lobby|q|end,k:pregunta,t0:inicio}, v=votos y
+   c=preguntas cerradas antes de tiempo porque ya han votado todos. Los puntos no se guardan:
+   se calculan con los votos. */
+const QVER=1,LETRA='ABCDEF';
+const PREG=[
+["Quién es el que más...", [
+ ["¿Quién dice más que no a los planes?", 1, "Unas 25 veces. Su clásico: «Yo negativo»", ["David", "Rudy", "Álvaro", "Manu"]],
+ ["¿Quién pregunta más «¿hacemos algo?»?", 3, "Unas 18 veces", ["David", "Ana", "Manu", "Jesús"]],
+ ["¿Quién se apunta a más cosas?", 2, "Unas 28 veces", ["Álvaro", "Ana", "David", "Manu"]],
+ ["¿Quién ha mandado el 62 % de todos los audios?", 0, "1.316 audios", ["Jesús", "Ana", "Rudy", "Manu"]],
+ ["¿Quién escribe más mensajes?", 2, "Casi 7.000", ["Álvaro", "Rudy", "Jesús", "Manu"]],
+ ["¿Quién contesta más rápido en Pinocha?", 0, "26 segundos de mediana", ["Rudy", "Jesús", "Manu", "Álvaro"]],
+ ["¿Quién revive más veces Pinocha tras horas de silencio?", 3, "314 veces", ["Jesús", "Álvaro", "Rudy", "Manu"]],
+ ["¿Y quién revive más el grupo de los primos?", 1, "113 veces", ["Jesús", "Ana", "David", "Álvaro"]],
+ ["¿Quién manda más tochos?", 2, "25 mensajes de más de 200 caracteres", ["Jesús", "Rudy", "Álvaro", "David"]],
+ ["¿Quién ha usado solo 7 emojis en más de 4.700 mensajes?", 3, "", ["David", "Rudy", "Ana", "Manu"]],
+ ["¿Quién ha gastado el 😂?", 0, "171 veces", ["David", "Jesús", "Álvaro", "Manu"]],
+ ["¿Quién habla más del gimnasio?", 1, "17 mensajes; David le sigue con 12", ["Jesús", "Manu", "David", "Rudy"]],
+ ["¿Quién escribe más de madrugada, de 0:00 a 6:00?", 3, "399 mensajes", ["Manu", "Álvaro", "Ana", "Jesús"]],
+ ["¿Quién manda más stickers?", 1, "395, por solo 4 más que David (391)", ["Ana", "Jesús", "Rudy", "David"]],
+ ["¿Quién borra más mensajes?", 0, "24 borrados", ["Manu", "David", "Jesús", "Ana"]],
+ ["¿Quién escribe más EN MAYÚSCULAS?", 2, "249 mensajes", ["Manu", "Ana", "Jesús", "Rudy"]],
+ ["¿Quién manda más enlaces?", 3, "148 enlaces", ["Jesús", "Manu", "David", "Álvaro"]],
+ ["¿Quién tiene el récord de mensajes seguidos sin que nadie conteste?", 2, "26 seguidos", ["David", "Manu", "Álvaro", "Ana"]],
+ ["¿De quién es la risa más larga?", 0, "Un «jajaja» de 48 letras", ["Álvaro", "Rudy", "David", "Manu"]],
+ ["¿Quién habla más de café?", 3, "21 mensajes", ["Rudy", "Álvaro", "Manu", "Jesús"]],
+ ["¿Quién habla más de cerveza?", 1, "19 mensajes", ["Manu", "David", "Jesús", "Ana"]],
+ ["¿Quién habla más de excursiones?", 0, "10 mensajes", ["David", "Manu", "Rudy", "Ana"]],
+ ["¿Quién nombra más el cortijo?", 3, "19 veces", ["David", "Jesús", "Manu", "Ana"]]]],
+["¿De quién es esta muletilla?", [
+ ["«Chachi»", 2, "31 de 31 son suyos", ["Ana", "Rudy", "David", "Jesús"]],
+ ["«Esk»", 0, "74 de 74 son suyos", ["Álvaro", "David", "Manu", "Jesús"]],
+ ["«Quillo» o «killo»", 1, "51 veces", ["David", "Manu", "Ana", "Álvaro"]],
+ ["«Holi»", 3, "23 veces", ["Álvaro", "David", "Rudy", "Ana"]],
+ ["«Jesucristo»", 2, "17 veces, cómo no", ["David", "Rudy", "Jesús", "Manu"]]]],
+["¿Quién lo dijo?", [
+ ["«Tengo el bizum roto, así que no me podéis hacer nada»", 0, "", ["David", "Manu", "Gonzalo", "Ana"]],
+ ["«Prometo luchar por la titularidad», nada más entrar en Pinocha", 1, "Agosto de 2026", ["Álvaro", "Fran", "Manu", "Jesús"]],
+ ["«Hacedme bizum, perros»", 0, "", ["Ana", "Gonzalo", "David", "Manu"]],
+ ["«Estilo el juego del lobo, la cabra y la hierba», para recoger a la gente en moto", 1, "Corpus de 2025", ["Rudy", "Gonzalo", "Manu", "Fran"]],
+ ["«Acabo de pelearme con 10 niños de cuarto y he perdido»", 2, "", ["Manu", "Ana", "David", "Jesús"]],
+ ["«Necesito que veáis esto. He mandado un vídeo de un mono»", 1, "", ["Rudy", "Álvaro", "Rodrigo", "Gonzalo"]],
+ ["«Con vosotros no se puede ver el fútbol»", 2, "", ["Álvaro", "David", "Rudy", "Jesús"]],
+ ["«No puedo planear con tanto adelanto»", 0, "", ["Rudy", "Fran", "David", "Jesús"]],
+ ["«Me adapto a todo», justo después de descartar una de las dos fechas", 1, "", ["David", "Ana", "Jesús", "Álvaro"]],
+ ["«Compro historia, por favor»", 0, "", ["Ana", "Álvaro", "Jesús", "David"]],
+ ["«Es como el biólogo que se queda 8 horas en el barro para ver el apareamiento del colibrí»", 3, "", ["Jesús", "Álvaro", "Fran", "Manu"]],
+ ["«Mi hype está tan bajo que es como si sacaran un remake de Friends»", 2, "", ["Rodrigo", "Ana", "Jesús", "Álvaro"]],
+ ["«Zagales, ¿qué proteína pilláis? Estoy llorando por las esquinas»", 3, "", ["David", "Rodrigo", "Manu", "Fran"]],
+ ["«Confiad en mí, soy ingeniero», mandando una ubicación", 1, "Nochevieja de 2026", ["Rudy", "Fran", "David", "Ana"]],
+ ["«¿Un spin-off de los reyes de la noche versión Santa?»", 0, "", ["Gonzalo", "Álvaro", "David", "Rudy"]],
+ ["«Dios, cómo se ha puesto Jesús»", 2, "", ["Gonzalo", "Ana", "Rodrigo", "David"]],
+ ["«Me siento profundamente dolido y desolado por el abandono»", 0, "", ["David", "Gonzalo", "Rudy", "Ana"]],
+ ["«Nunca más seré engañado»", 2, "", ["Manu", "David", "Jesús", "Gonzalo"]],
+ ["«Tengo un monazo de sushi»", 0, "", ["Rudy", "David", "Álvaro", "Gonzalo"]],
+ ["«¿Os apetece tarde de brasero y juegos de mesa?»", 1, "", ["Rudy", "Álvaro", "Fran", "Gonzalo"]],
+ ["«YA ME HA LLEGADO LA CONFIRMACIÓN DE COMPRA DE LA STEAM DECK»", 2, "", ["Ana", "Gonzalo", "Álvaro", "Jesús"]],
+ ["«Me estás quitando el puesto de la loca del grupo»", 3, "", ["David", "Álvaro", "Fran", "Ana"]],
+ ["«Álvaro, hazte una cuenta de TikTok de recomendar sitios»", 1, "", ["Rodrigo", "Ana", "Rudy", "Manu"]],
+ ["«Manu, me comes muy poco, hombre»", 2, "", ["Jesús", "Álvaro", "Fran", "David"]],
+ ["«Siesta maranera»", 1, "", ["Jesús", "Gonzalo", "Álvaro", "Rodrigo"]],
+ ["«Pensaba que era Córdoba y por eso había dicho que sí», al echar cuentas de las horas de coche", 3, "", ["Álvaro", "Jesús", "Gonzalo", "Fran"]]]],
+["Momentazos", [
+ ["¿Quién creó el grupo «Corpus», hoy «Navidades 26», mientras compraba vuelos?", 2, "", ["Gonzalo", "Álvaro", "Rodrigo", "Jesús"]],
+ ["¿Quién creó el grupo «Los primos y Ana»?", 3, "Septiembre de 2023", ["Álvaro", "Ana", "Jesús", "David"]],
+ ["El top 3 de cosas que odia es: los Reyes, Jojo y el LoL. ¿De quién hablamos?", 1, "", ["Gonzalo", "Manu", "Rudy", "Ana"]],
+ ["Según Ana, ¿quién es «el que no sabe decir que no»?", 3, "", ["David", "Rudy", "Jesús", "Álvaro"]],
+ ["¿Quién propuso quedar el 12 de febrero de 2028?", 1, "", ["Rudy", "David", "Jesús", "Manu"]],
+ ["¿Quién se montó una radio en el apagón, con lo aprendido en vídeos de supervivencia en Alaska?", 0, "", ["Álvaro", "David", "Jesús", "Ana"]],
+ ["¿A quién le dijo Rudy «eres la persona con más bodas del mundo»?", 1, "", ["David", "Jesús", "Álvaro", "Manu"]],
+ ["¿A quién llama Álvaro «la Marquesa»?", 0, "", ["Ana", "Manu", "Jesús", "David"]],
+ ["¿Cómo se llama el perro de David?", 2, "", ["Goku", "Naruto", "Draco", "Thor"]],
+ ["¿Qué dice el artículo 17 de los estatutos del grupo de memes?", 0, "", ["Si Manu explota el grupo, se crea otro", "Prohibido mandar audios de más de 5 minutos", "Los memes repetidos se sancionan", "Quien llegue tarde paga la ronda"]],
+ ["¿Quién amenazó con «dinamitar» el grupo si le aplicaban la norma 11?", 2, "", ["Álvaro", "Rudy", "Manu", "Jesús"]],
+ ["¿A quién bautizó Jesús en Nochevieja como «el hombre que informaba»?", 0, "Nochevieja de 2026", ["Manu", "David", "Álvaro", "Rudy"]],
+ ["¿Qué opción ganó la encuesta de la cena de Pinocha de 2023?", 1, "4 votos", ["Otro restaurante", "Divino", "No hubo votos", "Cena de tapas"]],
+ ["Jesús preguntó si alguien estaba en contra de meter a Fran. ¿Quién respondió «a favor» el primero?", 0, "Jesús: «He dicho en contra, David»", ["David", "Manu", "Álvaro", "Rudy"]],
+ ["¿A quién le dijo Rudy «ahora en vez de ver anime, ves Amar en tiempos revueltos»?", 3, "", ["Manu", "Jesús", "Álvaro", "David"]],
+ ["«Llevas dos semanas con el Tricount, ¿has probado a hacer un Excel?» ¿Quién se lo dijo a David?", 2, "", ["Rudy", "Jesús", "Manu", "Álvaro"]],
+ ["¿A quién llama Álvaro «Primo Viajero»?", 0, "Diciembre de 2026", ["Gonzalo", "Rodrigo", "Jesús", "David"]],
+ ["¿Qué iba a hacer Gonzalo antes de ir al ferial del Corpus?", 2, "«Y luego ducha rápida y vamos»", ["Echarse la siesta", "Ver una serie", "Ir al gym a nadar", "Irse de compras"]],
+ ["¿Quién le pidió a Álvaro «una obra de caridad» para que lo llevara en moto?", 1, "Corpus de 2025", ["Jesús", "Gonzalo", "Manu", "Rodrigo"]]]]];
+const QTODAS=PREG.flatMap(([s,l])=>l.map(([q,a,d,o])=>({s,q,a,d,o})));
+const qElegidas=()=>QTODAS.length-D.qx.length;
+function decodeQ(h){try{
+  const g=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  const n=g.n.map(x=>clean(x,16)).filter(Boolean);
+  if(g.v!==QVER||n.length<2||n.length>MAXP||!/^[a-z0-9]{16,40}$/.test(g.s))return null;
+  const b=QTODAS.map((_,i)=>i).filter(i=>!(g.x||[]).includes(i));if(!b.length)return null;
+  return{quiz:true,n,s:g.s,b,m:Math.min(120,Math.max(5,g.m|0)),c:Math.min(b.length,Math.max(1,g.c|0))};
+}catch{return null}}
+
+/* todos los móviles barajan igual; «otra partida» sigue por donde iba, sin repetir hasta acabar la lista */
+const qPreg=(p,k)=>QTODAS[shuffle(G.b,rng(G.s+'|preguntas'))[((p-1)*G.c+k)%G.b.length]];
+const qDentro=()=>G.n.map((_,i)=>i).filter(i=>(S.dev||{})['j'+i]);
+let qMio={};
+const qVotos=(p,k)=>{const v=Object.assign({},of('v',p)['k'+k]),m=qMio[G.s+p+'k'+k];if(m!==undefined&&v['j'+st().me]===undefined)v['j'+st().me]=m;return v};
+const qVista=e=>e.ph==='q'&&(of('c',e.p)['k'+e.k]||left(e)<=0);   // ¿toca enseñar la respuesta?
+const qClave=()=>{const e=E();return[e.p,e.ph,e.k,qVista(e)?1:0].join()};
+const qDirige=()=>S.h===DEV;
+function qPuntos(e){const r=G.n.map(()=>0),fin=e.ph==='end'||qVista(e)?e.k:e.k-1;
+  if(e.ph!=='lobby')for(let k=0;k<=fin;k++){const x=qPreg(e.p,k),v=qVotos(e.p,k);r.forEach((_,i)=>{if(v['j'+i]===x.a)r[i]++})}return r}
+function qReport(){
+  if(!live||!G||queue.length)return;
+  if(!S.h&&ls.get('qhost',null)===G.s)return send({h:DEV});
+  const me=st().me;if(me!==null&&!(S.dev||{})['j'+me])send({['dev/j'+me]:DEV});
+}
+function qReact(){const c=qClave();if(c===shown)return;const e=E(),antes=shown;shown=c;changed=Date.now();scrollTo(0,0);
+  if(antes!==null&&st().me!==null){if(e.ph==='q'&&!qVista(e))start();else if(navigator.vibrate)navigator.vibrate(150)}}
+let qCierre=0;
+function qTick(){
+  const e=E();if(qClave()!==shown){qReact();render()}
+  const c=$('#clk');if(c&&e.ph==='q'){const l=left(e);c.textContent=Math.max(0,Math.ceil(l/1000));c.classList.toggle('low',l<=5000);const t=$('#qt');if(t)t.style.width=Math.max(0,l/G.m/10)+'%'}
+  /* cuando han votado todos los que están dentro, cualquier móvil cierra la pregunta */
+  const d=qDentro(),v=e.ph==='q'&&live&&!qVista(e)?qVotos(e.p,e.k):null;
+  if(!v||!d.length||d.some(i=>v['j'+i]===undefined)){qCierre=0;return}
+  if(!qCierre)qCierre=Date.now()+300+Math.random()*500;else if(Date.now()>qCierre){qCierre=Date.now()+4000;send({['c/p'+e.p+'/k'+e.k]:true},true)}
+}
+const QLOGO='<div class="logo q">PREGUNTAS<span>EN CASA</span></div>',VOLVER='<button class="link" data-a="menu">← Menú de juegos</button>';
+const ultima=()=>ls.get('ult',null)||ls.get('last',null);
+function menu(){const ult=ultima();return `<div class="logo">JUEGOS<span>EN CASA</span></div><p class="center mut">¿A qué jugamos?</p>
+  ${ult?'<button class="btn ghost" data-a="ult">Volver a la última partida</button>':''}
+  <button class="juego imp" data-a="juego" data-h="#impostor"><i>🔪</i><span><b>Impostor</b>Tareas absurdas por toda la casa y un impostor secreto.</span></button>
+  <button class="juego pre" data-a="juego" data-h="#preguntas"><i>❓</i><span><b>Preguntas</b>Sale una pregunta, votáis contra el reloj y gana quien más acierte.</span></button>${instala()}`}
+function qSetup(){
+  const n=qElegidas(),last=ls.get('lastq',null);let i=0;
+  const step=(k,l,v)=>`<div class="cfg"><span>${l}</span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Menos">−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Más">+</button></div></div>`;
+  return `${VOLVER}${QLOGO}<p class="center mut">Un punto por acierto. Gana quien más tenga.</p>
+  ${bad?'<div class="card">Ese enlace está incompleto o es de una versión anterior. Pide que te manden uno nuevo.</div>':''}
+  ${last&&!bad?'<button class="btn ghost" data-a="lastq">Volver a la última partida</button>':''}
+  <div class="card"><h3>1. ¿Quién juega? (${D.n.length})</h3><form class="add" data-f="name"><input type="text" id="nm" maxlength="16" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir jugador">+</button></form>
+  <div class="names">${D.n.map((x,i)=>`<div class="name">${esc(x)}<button class="del" data-a="deln" data-i="${i}" aria-label="Quitar a ${esc(x)}">✕</button></div>`).join('')}</div></div>
+  <div class="card"><h3>2. La partida</h3>${step('qc','Preguntas por partida',Math.min(D.qc,n))}${step('qt','Segundos para votar',D.qt)}</div>
+  <div class="card"><h3>3. Preguntas (${n} en juego)</h3><p class="mut small">Salen al azar. Puedes quitar las que no quieras.</p>
+  ${PREG.map(([s,l],c)=>{const from=i;i+=l.length;return `<details data-d="q${c}"><summary>${esc(s)} (${l.filter((_,j)=>!D.qx.includes(from+j)).length}/${l.length})</summary>${l.map(([q],j)=>`<label class="pick"><input type="checkbox" data-q="${from+j}" ${D.qx.includes(from+j)?'':'checked'}><span>${esc(q)}</span></label>`).join('')}</details>`}).join('')}</div>
+  <button class="btn red" data-a="qcreate" ${n&&D.n.length>1?'':'disabled'}>Crear partida y enlace</button>
+  ${D.n.length<2?'<p class="center mut">Añade al menos 2 jugadores.</p>':n?'':'<p class="center mut">Deja alguna pregunta marcada.</p>'}`;
+}
+function qTabla(pts,me){const o=G.n.map((_,i)=>i).filter(i=>pts[i]||(S.dev||{})['j'+i]).sort((a,b)=>pts[b]-pts[a]);
+  return o.map(i=>`<div class="vt${i===me?' yo':''}"><span>${pts[i]}</span><b>${1+o.filter(j=>pts[j]>pts[i]).length}. ${esc(G.n[i])}</b></div>`).join('')}
+function qPlay(s){
+  const e=E(),nm=i=>esc(G.n[i]),N=G.c,dir=qDirige(),jefe=G.n.findIndex((_,i)=>S.h&&(S.dev||{})['j'+i]===S.h);
+  /* el botón grande solo lo tiene quien ha creado la partida; los demás pueden pasar si hace falta */
+  const mando=(t,a)=>dir?`<div style="height:110px"></div><div class="bar"><div><button class="btn green" data-a="${a}">${t}</button></div></div>`
+    :`<p class="center mut">${jefe>=0?`${nm(jefe)} lleva la partida.`:'Espera a quien lleva la partida.'}</p><button class="link" data-a="${a}">${t} desde mi móvil</button>`;
+  const pie=`<button class="link" data-a="notme">No soy ${nm(s.me)}</button><button class="link" data-a="new">Crear otra partida</button>`;
+  let h=(live?'':'<div class="off">Sin conexión. Reintentando…</div>')+`<div class="top"><div class="big">${nm(s.me)}</div><span class="pill">${e.ph==='q'?`Pregunta ${e.k+1} de ${N}`:`Partida ${e.p}`}</span></div>`;
+  if(e.ph==='lobby'){
+    const miss=G.n.filter((_,i)=>!(S.dev||{})['j'+i]);
+    return h+`${share?shareCard():''}<div class="card center"><h3>${N} preguntas, ${G.m} segundos cada una</h3><p class="mut" style="margin:0">Votas una sola vez y no se puede cambiar. Un punto por acierto.</p></div>
+    <div class="card center">${miss.length?`Faltan por entrar: <b>${miss.map(esc).join(', ')}</b>`:'<b>Estáis todos.</b>'}</div>${share?'':'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}${pie}${mando('▶ Empezar','qnext')}`;
+  }
+  const pts=qPuntos(e);
+  if(e.ph==='end'){
+    const j=qDentro(),mx=Math.max(0,...j.map(i=>pts[i])),mn=Math.min(...j.map(i=>pts[i])),w=j.filter(i=>pts[i]===mx),l=j.filter(i=>pts[i]===mn);
+    return h+`<div class="alert" style="font-size:26px;margin:18px 0 6px">${mx&&w.length<j.length||j.length===1?`🏆 ${w.length>1?'Ganan':'Gana'} ${w.map(nm).join(' y ')}`:'🤝 Empate total'}</div>
+    ${mn<mx?`<p class="center mut">🐌 ${l.length>1?'Pierden':'Pierde'} ${l.map(nm).join(' y ')}</p>`:''}<div class="card"><h3>Aciertos de ${e.k+1}</h3>${qTabla(pts,s.me)}</div>${pie}${mando('Otra partida con más preguntas','qotra')}`;
+  }
+  const x=qPreg(e.p,e.k),v=qVotos(e.p,e.k),my=v['j'+s.me],ver=qVista(e),cab=`<div class="qsec">${esc(x.s)}</div><div class="qq">${esc(x.q)}</div>`;
+  if(!ver){
+    const d=qDentro(),f=d.filter(i=>v['j'+i]===undefined);
+    return h+`<div class="qhead"><div class="clock" id="clk" role="timer">${Math.max(0,Math.ceil(left(e)/1000))}</div><div class="qbar"><div id="qt"></div></div></div>${cab}
+    ${x.o.map((o,i)=>`<button class="op o${i}${my===undefined?'':my===i?' sel':' no'}" data-a="qvote" data-i="${i}" ${my===undefined?'':'disabled'}><i>${LETRA[i]}</i><span>${esc(o)}</span></button>`).join('')}
+    <p class="center mut">${my===undefined?'':'Voto enviado. '}Han votado ${d.length-f.length} de ${d.length}.${my!==undefined&&f.length?` Faltan: ${f.map(nm).join(', ')}`:''}</p>`;
+  }
+  const quien=i=>G.n.map((_,j)=>j).filter(j=>v['j'+j]===i),nada=qDentro().filter(i=>v['j'+i]===undefined),bien=my===x.a;
+  return h+`<div class="alert qres ${bien?'si':'mal'}">${bien?'✅ ¡Has acertado!':my===undefined?'⏰ No has votado':'❌ Has fallado'}</div>${cab}
+  ${x.o.map((o,i)=>`<div class="op o${i} ${i===x.a?'ok':'no'}"><i>${i===x.a?'✓':LETRA[i]}</i><span>${esc(o)}<small>${quien(i).map(nm).join(', ')||'Nadie'}</small></span><em>${quien(i).length}</em></div>`).join('')}
+  ${nada.length?`<p class="center mut small">Sin votar: ${nada.map(nm).join(', ')}</p>`:''}${x.d?`<div class="card center">💡 ${esc(x.d)}</div>`:''}
+  <div class="card"><h3>Clasificación</h3>${qTabla(pts,s.me)}</div>
+  ${dir&&e.k+1<N?'<button class="link" data-a="qfin">Terminar ya y ver quién gana</button>':''}${mando(e.k+1<N?'Siguiente pregunta':'Ver quién gana','qnext')}`;
+}
+/* acciones del juego de preguntas; devuelve true si ya no hay que redibujar */
+function qAccion(a,i){
+  const e=E(),lanza=(ph,k,p=e.p)=>send({e:{p,ph,k,t0:{'.sv':'timestamp'}}},true);
+  if(a==='qcreate'){const s=semilla();ls.set('qhost',s);share=true;
+    go('#q='+encode({v:QVER,n:D.n,m:D.qt,c:Math.min(D.qc,qElegidas()),x:D.qx,s}));return true}
+  if(a==='qvote'){if(e.ph!=='q'||qVista(e)||qVotos(e.p,e.k)['j'+st().me]!==undefined)return true;
+    qMio[G.s+e.p+'k'+e.k]=i;send({['v/p'+e.p+'/k'+e.k+'/j'+st().me]:i});navigator.vibrate&&navigator.vibrate(30);return false}
+  if(a==='qnext'){
+    if(e.ph==='lobby'){const miss=G.n.filter((_,j)=>!(S.dev||{})['j'+j]);if(miss.length&&!confirm('Faltan por entrar: '+miss.join(', ')+'. Pueden entrar después, pero se pierden lo que ya haya salido. ¿Empezar?'))return true;lanza('q',0)}
+    else if(qVista(e))e.k+1<G.c?lanza('q',e.k+1):lanza('end',e.k);return true}
+  if(a==='qfin'){if(qVista(e)&&confirm('¿Terminar la partida para todos?'))lanza('end',e.k);return true}
+  if(a==='qotra'){if(e.ph==='end')lanza('lobby',0,e.p+1);return true}
+}
+
 /* ---- pantallas ---- */
 let tab='t';
 const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:10px">
@@ -537,10 +743,9 @@ const RULES=`<details><summary>¿Cómo se juega?</summary><ol style="margin-top:
 function setup(){
   const step=(k,l,v)=>`<div class="cfg"><span>${l}</span><div class="step"><button data-a="dec" data-k="${k}" aria-label="Menos">−</button><b>${v}</b><button data-a="inc" data-k="${k}" aria-label="Más">+</button></div></div>`;
   const last=ls.get('last',null);let i=0;
-  return `<div class="logo">IMPOSTOR<span>EN CASA</span></div><p class="center mut">Tareas absurdas por toda la casa y un impostor secreto.</p>
+  return `${VOLVER}<div class="logo">IMPOSTOR<span>EN CASA</span></div><p class="center mut">Tareas absurdas por toda la casa y un impostor secreto.</p>
   ${bad?'<div class="card">Ese enlace está incompleto o es de una versión anterior. Pide que te manden uno nuevo.</div>':''}
   ${last&&!bad?`<button class="btn ghost" data-a="last">Volver a la última partida</button>`:''}
-  ${instala()}
   <div class="card"><h3>1. ¿Quién juega? (${D.n.length})</h3><form class="add" data-f="name"><input type="text" id="nm" maxlength="16" placeholder="Nombre" autocomplete="off" enterkeyhint="done"><button aria-label="Añadir jugador">+</button></form>
   <div class="names">${D.n.map((n,i)=>`<div class="name">${esc(n)}<button class="del" data-a="deln" data-i="${i}" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')}</div></div>
   <div class="card"><h3>2. Reparto</h3>${step('t','Tareas por persona',D.t)}${step('i','Impostores',D.i)}${step('m','Tiempo de cada ronda',fmt(D.m*1000))}</div>
@@ -556,8 +761,8 @@ function shareCard(){
   let qr='';try{const q=qrcode(0,'L');q.addData(location.href);q.make();if(q.getModuleCount()<=121)qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch{}
   return `<div class="card center"><h3>Manda este enlace a todos</h3><p class="mut small">Es el mismo para todo el grupo. Cada uno elige su nombre y necesita internet: vale con datos.</p><button class="btn" data-a="share">📲 Compartir enlace</button>${qr?`<div class="qr">${qr}</div>`:''}</div>`;
 }
-function pick(){return `<div class="logo">IMPOSTOR<span>EN CASA</span></div>${share?shareCard():''}
-  <div class="card"><h3>¿Quién eres?</h3><p class="mut small">Elige solo tu nombre: verás tu papel secreto.</p>${G.n.map((n,i)=>{const t=(S.dev||{})['j'+i];return `<button class="who${t&&t!==DEV?' taken':''}" data-a="me" data-i="${i}">${esc(n)}${t&&t!==DEV?' · ya dentro':''}</button>`}).join('')}</div>
+function pick(){return `${G.quiz?QLOGO:'<div class="logo">IMPOSTOR<span>EN CASA</span></div>'}${share?shareCard():''}
+  <div class="card"><h3>¿Quién eres?</h3><p class="mut small">${G.quiz?'Elige tu nombre para votar.':'Elige solo tu nombre: verás tu papel secreto.'}</p>${G.n.map((n,i)=>{const t=(S.dev||{})['j'+i];return `<button class="who${t&&t!==DEV?' taken':''}" data-a="me" data-i="${i}">${esc(n)}${t&&t!==DEV?' · ya dentro':''}</button>`}).join('')}</div>
   ${share?'':'<button class="btn ghost" data-a="showshare">Compartir enlace</button>'}<button class="btn ghost" data-a="new">Crear otra partida</button>`}
 function play(s){
   if(inMeet(E()))return meeting(s);
@@ -576,41 +781,48 @@ function play(s){
 function render(){
   const open=[...document.querySelectorAll('details[data-d][open]')].map(e=>e.dataset.d);
   const s=G&&st(),held=!!$('.role.show');
-  $('#app').innerHTML=!G?setup():G.n[s.me]===undefined?pick():play(s);
+  $('#app').innerHTML=!G?(ruta==='q'?qSetup():ruta?setup():menu()):G.n[s.me]===undefined?pick():G.quiz?qPlay(s):play(s);
   open.forEach(k=>{const e=$(`details[data-d="${k}"]`);if(e)e.open=true});
   if(tab==='m')mapMount();
+  if(G&&G.quiz)qTick();
   if(held&&$('.role'))$('.role').classList.add('show');
 }
 /* ---- acciones ---- */
+const semilla=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(36).padStart(2,'0')).join('');
 const go=h=>{location.hash=h;scrollTo(0,0)};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;
   unlock();
-  const e0=E(),sm=G?st().me:null,URG=['start','body','meet','dead','vote','cast','endvote','undo','next','alive'];
+  const e0=E(),sm=G?st().me:null,URG=['start','body','meet','dead','vote','cast','endvote','undo','next','alive','qvote','qnext','qfin','qotra'];
   if(URG.includes(b.dataset.a)&&Date.now()-changed<900)return;   // evita el doble toque cuando cambian los botones
+  if(/^q/.test(b.dataset.a)){if(!qAccion(b.dataset.a,i))render();return}
   switch(b.dataset.a){
-    case'inc':case'dec':{const k=b.dataset.k,[mn,mx,by]=k==='m'?[60,900,30]:k==='t'?[1,10,1]:[1,maxImps(D.n.length||3),1];D[k]=Math.min(mx,Math.max(mn,D[k]+(b.dataset.a==='inc'?by:-by)));saveD();break}
+    case'menu':share=false;go('');return;
+    case'juego':go(b.dataset.h);return;
+    case'inc':case'dec':{const k=b.dataset.k,[mn,mx,by]=k==='m'?[60,900,30]:k==='t'?[1,10,1]:k==='qt'?[10,60,5]:k==='qc'?[5,Math.max(5,qElegidas()),5]:[1,maxImps(D.n.length||3),1];D[k]=Math.min(mx,Math.max(mn,D[k]+(b.dataset.a==='inc'?by:-by)));saveD();break}
     case'deln':D.n.splice(i,1);D.i=Math.min(D.i,maxImps(D.n.length));saveD();break;
     case'delt':D.c.splice(i,1);saveD();break;
     case'cat':{const f=+b.dataset.from,n=+b.dataset.n;D.x=D.x.filter(x=>x<f||x>=f+n);if(+b.dataset.on)for(let j=0;j<n;j++)D.x.push(f+j);saveD();break}
     case'create':{
       if(avail()<D.t)return toast('Deja al menos '+D.t+' tareas en juego');
       if(avail()<D.t*D.n.length&&!confirm('Hay '+avail()+' tareas para repartir '+D.t*D.n.length+': algunas saldrán a más de una persona. ¿Seguir?'))return;
-      const s=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(36).padStart(2,'0')).join('');
+      const s=semilla();
       share=true;go('#p='+encode({v:VER,n:D.n,t:D.t,i:D.i,m:D.m,s,x:D.x,c:D.c}));return}
     case'instalar':{const o=ofrece;ofrece=null;if(o)o.prompt();break}
+    case'ult':go(ultima()||'');return;
+    case'lastq':go(ls.get('lastq',''));return;
     case'last':go(ls.get('last',''));return;
-    case'new':if(confirm('¿Preparar otra partida? Esta seguirá funcionando con su enlace.')){share=false;go('')}return;
+    case'new':if(confirm('¿Preparar otra partida? Esta seguirá funcionando con su enlace.')){share=false;go(G.quiz?'#preguntas':'#impostor')}return;
     case'tab':if(tab===b.dataset.t)return;tab=b.dataset.t;M.sel=null;scrollTo(0,0);break;
     case'view':M.v=i;M.sel=null;break;
     case'pin':M.sel=M.sel===i?null:i;if(i===9&&M.sel===9)M.v=3;break;
     case'mas':case'menos':Mapa.zoom(b.dataset.a==='mas'?1.35:.74);return;
     case'luzm':M.noche=!M.noche;break;
-    case'share':if(navigator.share)navigator.share({title:'Impostor en Casa',text:'Entra y elige tu nombre:',url:location.href}).catch(()=>{});
+    case'share':if(navigator.share)navigator.share({title:document.title,text:'Entra y elige tu nombre:',url:location.href}).catch(()=>{});
       else(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast('Enlace copiado'),()=>toast('Copia el enlace de la barra del navegador'));return;
     case'showshare':share=true;break;
-    case'me':{const t=(S.dev||{})['j'+i];if(!confirm(t&&t!==DEV?G.n[i]+' ya ha entrado desde otro móvil. ¿Seguro que eres tú?':'¿Eres '+G.n[i]+'?'))return;setSt({me:i});send({['dev/j'+i]:DEV});share=false;shown=phase(E());report();scrollTo(0,0);break}
-    case'notme':if(!confirm('¿Elegir otro nombre? No mires el papel de otra persona.'))return;send({['dev/j'+sm]:null});setSt({me:null});scrollTo(0,0);break;
+    case'me':{const t=(S.dev||{})['j'+i];if(!confirm(t&&t!==DEV?G.n[i]+' ya ha entrado desde otro móvil. ¿Seguro que eres tú?':'¿Eres '+G.n[i]+'?'))return;setSt({me:i});send({['dev/j'+i]:DEV});share=false;shown=G.quiz?qClave():phase(E());report();scrollTo(0,0);break}
+    case'notme':if(!confirm(G.quiz?'¿Elegir otro nombre?':'¿Elegir otro nombre? No mires el papel de otra persona.'))return;send({['dev/j'+sm]:null});setSt({me:null});scrollTo(0,0);break;
     case'start':{const miss=G.n.filter((_,j)=>!(S.dev||{})['j'+j]);
       if(e0.ph==='lobby'&&miss.length&&!confirm('Faltan por entrar: '+miss.join(', ')+'. Si no van a jugar, es mejor crear otra partida sin ellos. ¿Empezar igualmente?'))return;
       send({e:{p:e0.p,ph:'run',k:e0.k+1,t0:{'.sv':'timestamp'}}},true);return}
@@ -629,7 +841,9 @@ document.addEventListener('click',e=>{
   }
   render();
 });
-document.addEventListener('change',e=>{if(e.target.id==='tz'){D.z=+e.target.value;saveD();return}const x=e.target.dataset.x;if(x===undefined)return;D.x=D.x.filter(v=>v!==+x);if(!e.target.checked)D.x.push(+x);saveD();render()});
+document.addEventListener('change',e=>{if(e.target.id==='tz'){D.z=+e.target.value;saveD();return}
+  if(e.target.dataset.q!==undefined){const q=+e.target.dataset.q;D.qx=D.qx.filter(v=>v!==q);if(!e.target.checked)D.qx.push(q);saveD();render();return}
+  const x=e.target.dataset.x;if(x===undefined)return;D.x=D.x.filter(v=>v!==+x);if(!e.target.checked)D.x.push(+x);saveD();render()});
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.dataset.f==='name'){const n=clean($('#nm').value,16);if(!n)return;
     if(D.n.length>=MAXP)return toast('Máximo '+MAXP+' jugadores');
